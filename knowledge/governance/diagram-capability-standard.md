@@ -31,7 +31,7 @@ Use valid JSON only. Do not invent measured values, experimental results, dimens
 
 ### 3.1 Graph
 
-Use for mathematical graphs, experimental results, line graphs and scatter plots.
+Use for mathematical function graphs, line graphs and experimental results that should be plotted as a connected series.
 
 Required fields:
 - type: graph.
