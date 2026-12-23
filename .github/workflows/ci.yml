@@ -1,0 +1,66 @@
+name: Modi CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: modi-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Type-check, lint and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_APPWRITE_ENDPOINT: https://fra.cloud.appwrite.io/v1
+      NEXT_PUBLIC_APPWRITE_PROJECT_ID: 6b2c44a7001711eaf245
+      APPWRITE_API_KEY: ci-build-only-not-a-real-key
+      APPWRITE_DATABASE_ID: modi_db
+      APPWRITE_PROFILES_TABLE_ID: profiles
+      APPWRITE_SUBJECTS_TABLE_ID: subjects
+      APPWRITE_THREADS_TABLE_ID: threads
+      APPWRITE_MESSAGES_TABLE_ID: messages
+      APPWRITE_QUEUE_TABLE_ID: queue_state
+      GEMINI_API_KEYS: ""
+      GROQ_API_KEY: ""
+      OPENROUTER_API_KEY: ""
+      CLOUDFLARE_ACCOUNT_ID: ""
+      CLOUDFLARE_API_TOKEN: ""
+      CLOUDFLARE_AI_MODEL: "@cf/meta/llama-3.1-8b-instruct"
+      UPSTASH_REDIS_REST_URL: ""
+      UPSTASH_REDIS_REST_TOKEN: ""
+      MODI_STUDENT_ACTIVE_LIMIT: "1"
+      NEXT_PUBLIC_SITE_URL: https://modi-ci.invalid
+      TRUST_CLOUDFLARE_HEADERS: "false"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # No package-lock.json could be produced because registry access timed out in this sandbox.
+      # Generate and commit one after the first successful local install, then replace with npm ci.
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: TypeScript check
+        run: npm run typecheck
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Production build
+        run: npm run build
+        env:
+          NODE_ENV: production
