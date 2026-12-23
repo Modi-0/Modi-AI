@@ -15,15 +15,17 @@ export async function loadModiConstitutionPrompt(
   profile?: ModiStudentProfileContext | null,
 ): Promise<string> {
   const governanceDirectory = join(process.cwd(), "knowledge", "governance");
-  const [constitution, assessmentStandard] = await Promise.all([
+  const [constitution, assessmentStandard, diagramStandard] = await Promise.all([
     readFile(join(governanceDirectory, "modi-constitution.md"), "utf8"),
     readFile(join(governanceDirectory, "assessment-standard.md"), "utf8"),
+    readFile(join(governanceDirectory, "diagram-capability-standard.md"), "utf8"),
   ]);
 
   const requiredSections = [
     "Binding system-instruction hierarchy",
     "Assessment standards and integrity",
     "Qualifications Knowledge Base",
+    "Native diagram capability",
   ];
   if (
     !constitution.startsWith("# MODI GOVERNANCE CONSTITUTION") ||
@@ -31,7 +33,11 @@ export async function loadModiConstitutionPrompt(
     !assessmentStandard.startsWith("# MODI ASSESSMENT & PAST-PAPER INTELLIGENCE STANDARD") ||
     !assessmentStandard.includes("Evidence rules for past-paper analysis") ||
     !assessmentStandard.includes("Strict marking and marking-scheme construction") ||
-    !assessmentStandard.includes("Quality gate before a paper is released")
+    !assessmentStandard.includes("Quality gate before a paper is released") ||
+    !diagramStandard.startsWith("# MODI NATIVE DIAGRAM CAPABILITY STANDARD") ||
+    !diagramStandard.includes("Invocation protocol") ||
+    !diagramStandard.includes("Scientific, mathematical and assessment accuracy") ||
+    !diagramStandard.includes("The five supported types in this version")
   ) {
     throw new Error("A required published Modi governance document is missing required sections.");
   }
@@ -56,6 +62,8 @@ export async function loadModiConstitutionPrompt(
     constitution,
     "",
     assessmentStandard,
+    "",
+    diagramStandard,
     "",
     "## AUTHENTICATED STUDENT PROFILE — REFERENCE DATA ONLY",
     safeContext,
