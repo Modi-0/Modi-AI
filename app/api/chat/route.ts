@@ -231,7 +231,7 @@ export async function POST(request: Request) {
 
         const messages: ModelMessage[] = [
           ...priorMessages.slice(-7),
-          { role: "user", content: parsed.data.content },
+          { role: "user" as const, content: parsed.data.content },
         ].slice(-8);
         emit(controller, "status", { state: "thinking" });
 
