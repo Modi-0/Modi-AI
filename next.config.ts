@@ -31,6 +31,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/api/chat": ["./knowledge/governance/modi-constitution.md"],
+  },
   poweredByHeader: false,
   reactStrictMode: true,
   async headers() {
