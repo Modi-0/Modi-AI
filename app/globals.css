@@ -269,3 +269,34 @@ button:disabled { cursor: not-allowed; opacity: .48; }
 .thread-delete { display:inline-grid; width:26px; height:27px; flex:0 0 26px; place-items:center; border:1px solid transparent; border-radius:7px; background:transparent; color:#75869d; opacity:.55; }
 .thread-item-row:hover .thread-delete, .thread-delete:focus-visible { opacity:1; }
 .thread-delete:hover { border-color:rgba(255,180,180,.24); background:rgba(255,180,180,.08); color:#ffb4b4; }
+
+
+/* MODI_NATIVE_DIAGRAM_STYLES */
+.modi-diagram-card { display:block; width:100%; margin:18px 0 21px; padding:14px; overflow:hidden; border:1px solid rgba(157,190,232,.22); border-radius:14px; background:linear-gradient(145deg, rgba(22,36,55,.96), rgba(13,22,35,.98)); box-shadow:0 12px 30px rgba(0,0,0,.12); }
+.modi-diagram-heading { display:grid; gap:5px; margin:0 0 10px; }
+.modi-diagram-kicker { color:#8eacd0; font-size:8px; font-weight:850; letter-spacing:.16em; }
+.modi-diagram-heading strong { color:#e8f0fb; font-size:13px; line-height:1.4; }
+.modi-diagram-svg { display:block; width:100%; height:auto; max-height:520px; margin:0 auto; overflow:visible; }
+.modi-diagram-caption { margin-top:8px; color:#b0bfd2; font-size:10px; line-height:1.6; }
+.modi-diagram-description { margin:5px 0 0; color:#71859e; font-size:9px; line-height:1.55; }
+.diagram-grid-line { stroke:rgba(157,190,232,.15); stroke-width:1; stroke-dasharray:3 5; }
+.diagram-axis { stroke:#c0d0e3; stroke-width:2; }
+.diagram-tick { fill:#9fb2c9; font-size:11px; }
+.diagram-axis-label { fill:#d9e6f5; font-size:13px; font-weight:650; }
+.diagram-legend { fill:#c1d0e2; font-size:11px; }
+.diagram-wire { stroke:#c0d0e3; stroke-width:3; stroke-linejoin:round; }
+.diagram-symbol { fill:none; stroke:#edf4ff; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+.diagram-symbol-strong { fill:none; stroke:#edf4ff; stroke-width:5; stroke-linecap:round; }
+.diagram-small-label { fill:#bdcde0; font-size:11px; }
+.diagram-footnote { fill:#8195ad; font-size:10px; }
+.diagram-panel-title { fill:#e2edf9; font-size:14px; font-weight:750; }
+.diagram-label { fill:#d1deef; font-size:12px; }
+.diagram-node-label { fill:#e8f0fb; font-size:12px; font-weight:650; }
+.modi-diagram-error { display:grid; gap:5px; margin:12px 0; padding:12px; border:1px solid rgba(244,190,134,.28); border-radius:10px; background:rgba(159,102,45,.09); color:#e3bd92; font-size:10px; line-height:1.5; }
+.modi-diagram-error strong { color:#f4d1aa; }
+@media (max-width:680px) {
+  .modi-diagram-card { padding:10px; border-radius:11px; }
+  .modi-diagram-heading strong { font-size:12px; }
+  .modi-diagram-svg { max-height:420px; }
+  .modi-diagram-caption { font-size:9px; }
+}
