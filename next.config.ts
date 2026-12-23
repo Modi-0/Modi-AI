@@ -34,7 +34,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/chat": [
       "./knowledge/governance/modi-constitution.md",
-      "./knowledge/governance/assessment-standard.md"
+      "./knowledge/governance/assessment-standard.md",
+      "./knowledge/governance/diagram-capability-standard.md"
     ],
   },
   poweredByHeader: false,
