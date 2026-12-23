@@ -38,24 +38,26 @@ function parseSseFrame(frame: string): { event: string; data: Record<string, unk
   try { return { event, data: JSON.parse(dataLine) as Record<string, unknown> }; } catch { return null; }
 }
 
+function ModiDiagramErrorMessage({ message }: { message: string }) {
+  return (
+    <div className="modi-diagram-error" role="note">
+      <strong>Modi could not render this diagram.</strong>
+      <span>{message}</span>
+      <span>Ask Modi to correct the diagram specification.</span>
+    </div>
+  );
+}
+
 const markdownComponents: Components = {
   code({ className, children, ...props }) {
     const language = /language-([\w-]+)/.exec(className ?? "")?.[1];
     if (language !== "modi-diagram") return <code className={className} {...props}>{children}</code>;
     const parsed = parseModiDiagram(String(children).replace(/\n$/, ""));
-    if (!parsed.success) {
-      return (
-        <div className="modi-diagram-error" role="note">
-          <strong>Modi could not render this diagram.</strong>
-          <span>{parsed.error}</span>
-          <span>Ask Modi to correct the diagram specification.</span>
-        </div>
-      );
-    }
+    if (!parsed.success) return <ModiDiagramErrorMessage message={parsed.error} />;
     return <ModiDiagram spec={parsed.data} />;
   },
   pre({ children }) {
-    if (isValidElement(children) && children.type === ModiDiagram) return <>{children}</>;
+    if (isValidElement(children) && (children.type === ModiDiagram || children.type === ModiDiagramErrorMessage)) return <>{children}</>;
     return <pre>{children}</pre>;
   },
 };
