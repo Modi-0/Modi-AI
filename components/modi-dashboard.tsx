@@ -1,11 +1,13 @@
 "use client";
 
-import { FormEvent, KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import ReactMarkdown from "react-markdown";
+import { FormEvent, KeyboardEvent, isValidElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import ReactMarkdown, { type Components } from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { getAppwriteAccount } from "@/lib/appwrite-client";
 import { authenticatedFetch } from "@/lib/client-api";
+import { ModiDiagram } from "@/components/diagrams/modi-diagram";
+import { parseModiDiagram } from "@/lib/diagrams/schema";
 import {
   BookOpen, CircleHelp, GraduationCap, LogOut, Menu, MessageSquare, Plus, Send, Sparkles, SquarePen, Trash2, X, Zap
 } from "lucide-react";
@@ -36,8 +38,40 @@ function parseSseFrame(frame: string): { event: string; data: Record<string, unk
   try { return { event, data: JSON.parse(dataLine) as Record<string, unknown> }; } catch { return null; }
 }
 
-function MessageBody({ content }: { content: string }) {
-  return <div className="markdown-body"><ReactMarkdown remarkPlugins={[remarkMath]} rehypePlugins={[[rehypeKatex, { throwOnError: false }]]}>{content}</ReactMarkdown></div>;
+const markdownComponents: Components = {
+  code({ className, children, ...props }) {
+    const language = /language-([\\w-]+)/.exec(className ?? "")?.[1];
+    if (language !== "modi-diagram") return <code className={className} {...props}>{children}</code>;
+    const parsed = parseModiDiagram(String(children).replace(/\\n$/, ""));
+    if (!parsed.success) {
+      return (
+        <div className="modi-diagram-error" role="note">
+          <strong>Modi could not render this diagram.</strong>
+          <span>{parsed.error}</span>
+          <span>Ask Modi to correct the diagram specification.</span>
+        </div>
+      );
+    }
+    return <ModiDiagram spec={parsed.data} />;
+  },
+  pre({ children }) {
+    if (isValidElement(children) && children.type === ModiDiagram) return <>{children}</>;
+    return <pre>{children}</pre>;
+  },
+};
+
+function MessageBody({ content, allowDiagrams = false }: { content: string; allowDiagrams?: boolean }) {
+  return (
+    <div className="markdown-body">
+      <ReactMarkdown
+        remarkPlugins={[remarkMath]}
+        rehypePlugins={[[rehypeKatex, { throwOnError: false }]]}
+        components={allowDiagrams ? markdownComponents : undefined}
+      >
+        {content}
+      </ReactMarkdown>
+    </div>
+  );
 }
 
 export default function ModiDashboard() {
@@ -349,7 +383,7 @@ export default function ModiDashboard() {
         <header className="workspace-header"><div className="workspace-heading"><button className="icon-button mobile-menu" aria-label="Open sidebar" onClick={() => setMobileSidebarOpen(true)}><Menu size={19} /></button><div><span className="workspace-kicker">STUDY WORKSPACE</span><h1>{selectedSubject?.name ?? "Your study space"}</h1></div></div><div className="header-actions"><span className="availability-dot" /> <span className="availability-label">Modi is ready</span><button className="icon-button" aria-label="Create a new thread" onClick={() => selectedSubjectId && void createThread(selectedSubjectId)}><Plus size={18} /></button></div></header>
         <div className="chat-scroll">
           <div className="chat-content">
-            {messages.length === 0 ? <div className="welcome-panel"><div className="welcome-orb"><Sparkles size={25} /></div><p className="eyebrow">YOUR PATHWAY TO EXCELLENCE</p><h2>What are we working on today?</h2><p className="welcome-copy">Ask a question, explore a difficult concept or practise for your next assessment. Modi will help you understand the method, not just the answer.</p><div className="welcome-tags"><span><GraduationCap size={14} /> {bootstrap?.profile?.stage ?? "Scottish qualifications"}</span><span><BookOpen size={14} /> Scottish-first study support</span></div></div> : <div className="message-list">{messages.map((message) => <article key={message.$id} className={`message-row ${message.role === "user" ? "message-user" : "message-assistant"}`}><div className={`message-avatar ${message.role === "assistant" ? "modi-avatar" : "student-avatar"}`}>{message.role === "assistant" ? <Sparkles size={15} /> : (bootstrap?.profile?.fullName ?? "M").slice(0, 1).toUpperCase()}</div><div className="message-main"><div className="message-meta"><strong>{message.role === "assistant" ? "Modi" : "You"}</strong>{message.provider && <span>{message.provider}</span>}</div>{message.content ? <MessageBody content={message.content} /> : null}{message.liveState === "queued" && <div className="live-pill"><span className="queue-dot" /> In queue (Position #{message.position ?? "…"}) — Modi will answer shortly…</div>}{message.liveState === "thinking" && <div className="live-pill"><span className="thinking-dots"><i /><i /><i /></span> Modi is thinking…</div>}{message.liveState === "generating" && <div className="live-caption">Modi is writing your explanation…</div>}{message.liveState && <button className="message-stop" type="button" onClick={() => activeAbortRef.current.get(message.$id)?.abort()}>Stop this answer</button>}</div></article>)}</div>}
+            {messages.length === 0 ? <div className="welcome-panel"><div className="welcome-orb"><Sparkles size={25} /></div><p className="eyebrow">YOUR PATHWAY TO EXCELLENCE</p><h2>What are we working on today?</h2><p className="welcome-copy">Ask a question, explore a difficult concept or practise for your next assessment. Modi will help you understand the method, not just the answer.</p><div className="welcome-tags"><span><GraduationCap size={14} /> {bootstrap?.profile?.stage ?? "Scottish qualifications"}</span><span><BookOpen size={14} /> Scottish-first study support</span></div></div> : <div className="message-list">{messages.map((message) => <article key={message.$id} className={`message-row ${message.role === "user" ? "message-user" : "message-assistant"}`}><div className={`message-avatar ${message.role === "assistant" ? "modi-avatar" : "student-avatar"}`}>{message.role === "assistant" ? <Sparkles size={15} /> : (bootstrap?.profile?.fullName ?? "M").slice(0, 1).toUpperCase()}</div><div className="message-main"><div className="message-meta"><strong>{message.role === "assistant" ? "Modi" : "You"}</strong>{message.provider && <span>{message.provider}</span>}</div>{message.content ? <MessageBody content={message.content} allowDiagrams={message.role === "assistant"} /> : null}{message.liveState === "queued" && <div className="live-pill"><span className="queue-dot" /> In queue (Position #{message.position ?? "…"}) — Modi will answer shortly…</div>}{message.liveState === "thinking" && <div className="live-pill"><span className="thinking-dots"><i /><i /><i /></span> Modi is thinking…</div>}{message.liveState === "generating" && <div className="live-caption">Modi is writing your explanation…</div>}{message.liveState && <button className="message-stop" type="button" onClick={() => activeAbortRef.current.get(message.$id)?.abort()}>Stop this answer</button>}</div></article>)}</div>}
             <div ref={bottomRef} />
           </div>
         </div>
