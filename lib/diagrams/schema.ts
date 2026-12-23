@@ -26,11 +26,21 @@ const graphSchema = z.object({
 }).strict().superRefine((value, ctx) => {
   if (value.xMin >= value.xMax) ctx.addIssue({ code: "custom", message: "xMin must be less than xMax.", path: ["xMin"] });
   if (value.yMin >= value.yMax) ctx.addIssue({ code: "custom", message: "yMin must be less than yMax.", path: ["yMin"] });
-  value.series.forEach((series, seriesIndex) => series.points.forEach((point, pointIndex) => {
-    if (point.x < value.xMin || point.x > value.xMax || point.y < value.yMin || point.y > value.yMax) {
-      ctx.addIssue({ code: "custom", message: "Every plotted point must fall within the declared axis range.", path: ["series", seriesIndex, "points", pointIndex] });
-    }
-  }));
+  if (new Set(value.series.map((series) => series.name)).size !== value.series.length) {
+    ctx.addIssue({ code: "custom", message: "Graph series names must be unique.", path: ["series"] });
+  }
+  value.series.forEach((series, seriesIndex) => {
+    let previousX = Number.NEGATIVE_INFINITY;
+    series.points.forEach((point, pointIndex) => {
+      if (point.x < value.xMin || point.x > value.xMax || point.y < value.yMin || point.y > value.yMax) {
+        ctx.addIssue({ code: "custom", message: "Every plotted point must fall within the declared axis range.", path: ["series", seriesIndex, "points", pointIndex] });
+      }
+      if (point.x <= previousX) {
+        ctx.addIssue({ code: "custom", message: "Graph points must be ordered by strictly increasing x values.", path: ["series", seriesIndex, "points", pointIndex, "x"] });
+      }
+      previousX = point.x;
+    });
+  });
 });
 
 const circuitSchema = z.object({
@@ -47,6 +57,9 @@ const circuitSchema = z.object({
   }
   if (value.components.filter((item) => item === "switch").length > 1) {
     ctx.addIssue({ code: "custom", message: "A simple series circuit supports at most one switch.", path: ["components"] });
+  }
+  if (!value.components.includes("lamp") && !value.components.includes("resistor")) {
+    ctx.addIssue({ code: "custom", message: "A simple circuit must contain at least one load, such as a lamp or resistor.", path: ["components"] });
   }
 });
 
@@ -70,11 +83,14 @@ const cellSchema = z.object({
   if (new Set(value.organelles).size !== value.organelles.length) {
     ctx.addIssue({ code: "custom", message: "Organelle labels must be unique.", path: ["organelles"] });
   }
+  if (!value.organelles.includes("cell membrane")) {
+    ctx.addIssue({ code: "custom", message: "Every cell diagram must include the cell membrane.", path: ["organelles"] });
+  }
+  if (value.cellType === "plant" && !value.organelles.includes("cell wall")) {
+    ctx.addIssue({ code: "custom", message: "A plant-cell diagram must include the cell wall.", path: ["organelles"] });
+  }
   if (value.cellType === "animal" && value.organelles.some((item) => item === "cell wall" || item === "chloroplast" || item === "permanent vacuole")) {
     ctx.addIssue({ code: "custom", message: "Animal-cell diagrams must not include plant-cell-only structures.", path: ["organelles"] });
-  }
-  if (value.cellType === "plant" && value.organelles.includes("cell wall") && !value.organelles.includes("cell membrane")) {
-    ctx.addIssue({ code: "custom", message: "A plant-cell diagram that labels the cell wall must also identify the cell membrane.", path: ["organelles"] });
   }
 });
 
