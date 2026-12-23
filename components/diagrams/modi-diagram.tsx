@@ -128,7 +128,7 @@ function CircuitDiagram({ spec }: { spec: Extract<ModiDiagramSpec, { type: "circ
 
 const organelleAnchors: Record<string, { x: number; y: number }> = {
   "cell wall": { x: 72, y: 82 },
-  "cell membrane": { x: 91, y: 105 },
+  "cell membrane": { x: 60, y: 205 },
   cytoplasm: { x: 145, y: 300 },
   nucleus: { x: 350, y: 177 },
   chloroplast: { x: 155, y: 155 },
