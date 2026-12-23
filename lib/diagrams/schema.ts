@@ -102,7 +102,7 @@ const flowchartSchema = z.object({
   orientation: z.enum(["vertical", "horizontal"]).default("vertical"),
   nodes: z.array(z.object({
     id: z.string().trim().min(1).max(20).regex(/^[a-zA-Z0-9_-]+$/),
-    label: z.string().trim().min(1).max(90),
+    label: z.string().trim().min(1).max(60),
     shape: z.enum(["process", "decision", "start-end"]).default("process"),
   }).strict()).min(2).max(8),
   edges: z.array(z.object({
@@ -137,7 +137,7 @@ const particleModelSchema = z.object({
   }
 });
 
-export const ModiDiagramSchema = z.discriminatedUnion("type", [
+export const ModiDiagramSchema = z.union([
   graphSchema,
   circuitSchema,
   cellSchema,
