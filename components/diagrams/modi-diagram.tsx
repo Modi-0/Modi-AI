@@ -1,12 +1,12 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import type { ModiDiagramSpec } from "@/lib/diagrams/schema";
 
 const palette = ["#8db8f2", "#54c5a4", "#edb86b", "#c19af0"];
 const numberLabel = (value: number) => Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
 
-function DiagramShell({ spec, children }: { spec: ModiDiagramSpec; children: React.ReactNode }) {
+function DiagramShell({ spec, children }: { spec: ModiDiagramSpec; children: ReactNode }) {
   return (
     <figure className="modi-diagram-card" aria-label={spec.altText}>
       <div className="modi-diagram-heading">
@@ -178,7 +178,9 @@ function CellDiagram({ spec }: { spec: Extract<ModiDiagramSpec, { type: "cell" }
           </g>
         ) : null}
         {spec.organelles.map((organelle, index) => {
-          const anchor = organelleAnchors[organelle] ?? { x: 100, y: 100 };
+          const anchor = organelle === "cell membrane" && !isPlant
+            ? { x: 62, y: 205 }
+            : organelleAnchors[organelle] ?? { x: 100, y: 100 };
           return (
             <g key={organelle}>
               <circle cx={anchor.x} cy={anchor.y} r="12" fill="#f5c76e" stroke="#17202d" strokeWidth="2" />
@@ -205,12 +207,12 @@ function FlowchartDiagram({ spec }: { spec: Extract<ModiDiagramSpec, { type: "fl
   const vertical = spec.orientation === "vertical";
   const nodeWidth = vertical ? 280 : 150;
   const nodeHeight = 54;
-  const positions = new Map(spec.nodes.map((node, index) => [
+  const positions = new Map<string, { x: number; y: number }>(spec.nodes.map((node, index) => [
     node.id,
     vertical
       ? { x: 400, y: 66 + index * 88 }
       : { x: 100 + index * 175, y: 205 },
-  ]));
+  ] as const));
   const width = vertical ? 800 : Math.max(800, 180 + spec.nodes.length * 175);
   const height = vertical ? Math.max(220, 125 + spec.nodes.length * 88) : 410;
 
