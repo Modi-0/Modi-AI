@@ -13,6 +13,6 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#090d17",
     theme_color: "#090d17",
     categories: ["education", "productivity"],
-    icons: [{ src: "/modi-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }]
+    icons: [{ src: "/modi-icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }]
   };
 }
