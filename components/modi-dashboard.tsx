@@ -40,9 +40,9 @@ function parseSseFrame(frame: string): { event: string; data: Record<string, unk
 
 const markdownComponents: Components = {
   code({ className, children, ...props }) {
-    const language = /language-([\\w-]+)/.exec(className ?? "")?.[1];
+    const language = /language-([\w-]+)/.exec(className ?? "")?.[1];
     if (language !== "modi-diagram") return <code className={className} {...props}>{children}</code>;
-    const parsed = parseModiDiagram(String(children).replace(/\\n$/, ""));
+    const parsed = parseModiDiagram(String(children).replace(/\n$/, ""));
     if (!parsed.success) {
       return (
         <div className="modi-diagram-error" role="note">
