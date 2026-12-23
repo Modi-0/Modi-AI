@@ -100,7 +100,7 @@ function telemetry(event: string, fields: Record<string, string | number | boole
  */
 export async function acquireStudentSlot(
   ownerId: string,
-  requestId = randomUUID()
+  requestId: string = randomUUID()
 ): Promise<{ release: () => Promise<void>; renew: () => Promise<void> } | null> {
   const env = getServerEnv();
   const ownerHash = createHash("sha256").update(ownerId).digest("hex").slice(0, 32);
