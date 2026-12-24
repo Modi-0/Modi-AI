@@ -4,7 +4,6 @@ const diagramTitle = z.string().trim().min(2).max(100);
 const altText = z.string().trim().min(8).max(240);
 const caption = z.string().trim().max(200).optional();
 const coordinate = z.number().finite().min(-2000).max(2000);
-const canvasCoordinate = z.number().finite().min(0).max(1200);
 const safeColour = z.string().regex(/^(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|none)$/);
 const commonElement = {
   id: z.string().trim().min(1).max(32).regex(/^[a-zA-Z0-9_-]+$/),
@@ -250,6 +249,12 @@ const vectorSceneSchema = z.object({
     }
     if ("height" in element && "y" in element && element.y + element.height > scene.height) {
       ctx.addIssue({ code: "custom", message: "Rectangle exceeds the diagram canvas height.", path: ["elements", index, "height"] });
+    }
+    if (element.type === "circle" && (element.cx - element.radius < 0 || element.cy - element.radius < 0 || element.cx + element.radius > scene.width || element.cy + element.radius > scene.height)) {
+      ctx.addIssue({ code: "custom", message: "Circle exceeds the diagram canvas.", path: ["elements", index] });
+    }
+    if (element.type === "ellipse" && (element.cx - element.rx < 0 || element.cy - element.ry < 0 || element.cx + element.rx > scene.width || element.cy + element.ry > scene.height)) {
+      ctx.addIssue({ code: "custom", message: "Ellipse exceeds the diagram canvas.", path: ["elements", index] });
     }
   });
 });
