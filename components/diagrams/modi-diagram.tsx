@@ -311,8 +311,9 @@ function vectorPaint(element: ModiVectorElement) {
   };
 }
 
-function VectorElement({ element, markerId }: { element: ModiVectorElement; markerId: string }) {
+function VectorElement({ element, markers }: { element: ModiVectorElement; markers: Map<string, string> }) {
   const paint = vectorPaint(element);
+  const markerId = markers.get(element.stroke ?? "#9bbde8");
   switch (element.type) {
     case "rect":
       return <rect x={element.x} y={element.y} width={element.width} height={element.height} rx={element.radius ?? 0} {...paint} />;
@@ -325,16 +326,16 @@ function VectorElement({ element, markerId }: { element: ModiVectorElement; mark
         <line
           x1={element.x1} y1={element.y1} x2={element.x2} y2={element.y2}
           {...paint}
-          markerStart={element.arrowStart ? `url(#${markerId})` : undefined}
-          markerEnd={element.arrowEnd ? `url(#${markerId})` : undefined}
+          markerStart={element.arrowStart && markerId ? `url(#${markerId})` : undefined}
+          markerEnd={element.arrowEnd && markerId ? `url(#${markerId})` : undefined}
         />
       );
     case "polyline":
       return (
         <polyline
           points={element.points.map((point) => `${point.x},${point.y}`).join(" ")}
-          fill="none"
           {...paint}
+          fill="none"
           markerEnd={element.arrowEnd ? `url(#${markerId})` : undefined}
         />
       );
@@ -380,7 +381,11 @@ function VectorElement({ element, markerId }: { element: ModiVectorElement; mark
 }
 
 function VectorSceneDiagram({ spec }: { spec: ModiVectorSceneSpec }) {
-  const markerId = `modi-vector-arrow-${useId().replace(/:/g, "")}`;
+  const markerBase = `modi-vector-arrow-${useId().replace(/:/g, "")}`;
+  const arrowColours = Array.from(new Set(spec.elements
+    .filter((element) => (element.type === "line" && (element.arrowStart || element.arrowEnd)) || (element.type === "polyline" && element.arrowEnd) || (element.type === "connector" && (element.arrowStart || element.arrowEnd)))
+    .map((element) => element.stroke ?? "#9bbde8")));
+  const markers = new Map(arrowColours.map((colour, index) => [colour, `${markerBase}-${index}`]));
   return (
     <DiagramShell spec={spec}>
       <svg
@@ -391,13 +396,15 @@ function VectorSceneDiagram({ spec }: { spec: ModiVectorSceneSpec }) {
         xmlns="http://www.w3.org/2000/svg"
       >
         <defs>
-          <marker id={markerId} markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto-start-reverse" markerUnits="strokeWidth">
-            <path d="M 0 0 L 7 3.5 L 0 7 z" fill="#9bbde8" />
-          </marker>
+          {arrowColours.map((colour, index) => (
+            <marker key={colour} id={markers.get(colour)} markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto-start-reverse" markerUnits="strokeWidth">
+              <path d="M 0 0 L 7 3.5 L 0 7 z" fill={colour} />
+            </marker>
+          ))}
         </defs>
         {spec.elements.map((element) => (
           <g key={element.id}>
-            <VectorElement element={element} markerId={markerId} />
+            <VectorElement element={element} markers={markers} />
           </g>
         ))}
       </svg>
