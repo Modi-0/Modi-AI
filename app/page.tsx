@@ -1,22 +1,5 @@
-import Link from "next/link";
-import { ArrowRight, BookOpen, CheckCircle2, GraduationCap, Sparkles } from "lucide-react";
-
-const levels = ["National 4 & National 5", "Higher & Advanced Higher", "College NC, HNC & HND", "University study"];
-const features = [
-  { title: "Understand the method", body: "Work through difficult topics in clear, manageable steps, with examples that build confidence." },
-  { title: "Practise with purpose", body: "Use exam-style practice, command-word coaching and feedback to strengthen your own answers." },
-  { title: "Keep your learning organised", body: "Create subject workspaces and study threads so your questions stay easy to revisit." }
-];
+import { redirect } from "next/navigation";
 
 export default function HomePage() {
-  return (
-    <main className="landing-shell">
-      <header className="landing-header"><Link href="/" className="brand-lockup"><span className="brand-mark"><BookOpen size={19} /></span><span>modi<span className="brand-dot">.</span></span></Link><nav><a href="#how-it-works">How it works</a><a href="#scotland">For Scotland</a></nav><div className="landing-actions"><Link href="/login" className="text-button">Sign in</Link><Link href="/login" className="primary-button small-button">Get started <ArrowRight size={16} /></Link></div></header>
-      <section className="hero-section"><div className="hero-copy"><span className="hero-pill"><span className="availability-dot" /> A study companion built for Scotland</span><h1>Your Pathway to <span>Excellence.</span></h1><p>Meet Modi — a focused AI study companion designed around Scottish qualifications, exam language and the way you learn.</p><div className="hero-actions"><Link href="/login" className="primary-button">Start learning for free <ArrowRight size={17} /></Link><a href="#how-it-works" className="secondary-button">Explore Modi</a></div><div className="hero-proof"><span><CheckCircle2 size={15} /> Structured explanations</span><span><CheckCircle2 size={15} /> Scottish-first learning</span></div></div><div className="hero-visual"><div className="visual-glow" /><div className="study-card"><div className="study-card-top"><span className="modi-mini"><Sparkles size={15} /> Modi</span><span className="online-label">Ready to help</span></div><div className="study-question"><span className="question-label">YOUR QUESTION</span><p>How do I explain the effect of temperature on enzyme activity?</p></div><div className="study-answer"><div className="answer-head"><span className="answer-icon"><BookOpen size={14} /></span><strong>Let&apos;s build the explanation</strong></div><ol><li><b>Identify</b> the relevant variable: temperature.</li><li><b>Describe</b> what happens as temperature increases.</li><li><b>Explain</b> the effect using active sites and enzyme structure.</li></ol><div className="answer-tag">National 5 Biology · Step-by-step</div></div><div className="fake-composer"><span>Ask a follow-up question…</span><span className="fake-send"><ArrowRight size={15} /></span></div></div><div className="floating-level"><GraduationCap size={17} /><span><b>Scottish qualifications</b><small>From National 4 to university</small></span></div></div></section>
-      <section className="levels-strip" id="scotland"><p>DESIGNED FOR YOUR NEXT STEP</p><div>{levels.map((level) => <span key={level}><CheckCircle2 size={15} />{level}</span>)}</div></section>
-      <section className="feature-section" id="how-it-works"><div className="section-intro"><span className="eyebrow">A BETTER WAY TO STUDY</span><h2>Less confusion.<br /><span>More understanding.</span></h2><p>Modi turns questions into structured learning moments — helping you understand the content and become more independent.</p></div><div className="feature-grid">{features.map((feature, index) => <article key={feature.title} className="feature-card"><span className="feature-number">0{index + 1}</span><h3>{feature.title}</h3><p>{feature.body}</p></article>)}</div></section>
-      <section className="bottom-cta"><div><span className="eyebrow"><Sparkles size={14} /> YOUR NEXT STEP STARTS HERE</span><h2>Make every study session count.</h2><p>Organise your subjects, ask better questions and build your understanding with Modi.</p></div><Link href="/login" className="primary-button">Open your study space <ArrowRight size={17} /></Link></section>
-      <footer className="landing-footer"><Link href="/" className="brand-lockup"><span className="brand-mark"><BookOpen size={17} /></span><span>modi<span className="brand-dot">.</span></span></Link><p>Modi — Your Pathway to Excellence</p><span>Scottish-first learning technology</span></footer>
-    </main>
-  );
+  redirect("/login");
 }

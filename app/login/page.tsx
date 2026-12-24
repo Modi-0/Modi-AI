@@ -3,65 +3,87 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ID, OAuthProvider } from "appwrite";
+import { OAuthProvider, ID } from "appwrite";
 import { getAppwriteAccount } from "@/lib/appwrite-client";
-import { ArrowRight, BookOpen, Eye, EyeOff, LockKeyhole, Mail, Sparkles } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 
-const APPLE_AUTH_ENABLED = process.env.NEXT_PUBLIC_ENABLE_APPLE_AUTH === "true";
+function GoogleMark() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 48 48" width="20" height="20">
+      <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2l6.6 5.1c3.9-3.6 6.1-8.8 6.1-15Z" />
+      <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4l-6.8 5.2A20 20 0 0 0 24 44Z" />
+      <path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2l-6.8-5.2a20 20 0 0 0 0 17.6l6.8-5.2Z" />
+      <path fill="#EA4335" d="M24 12.1c3 0 5.7 1 7.8 3.1l5.8-5.8C34.1 6.1 29.5 4 24 4A20 20 0 0 0 5.8 15.2l6.8 5.2c1.6-4.8 6.1-8.3 11.4-8.3Z" />
+    </svg>
+  );
+}
 
 export default function LoginPage() {
   const router = useRouter();
-  const [mode, setMode] = useState<"login" | "signup">("signup");
+  const [mode, setMode] = useState<"login" | "signup">("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [oauthBusy, setOauthBusy] = useState("");
+  const [oauthBusy, setOauthBusy] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setBusy(true);
+
     try {
       const account = getAppwriteAccount();
+      const cleanEmail = email.trim().toLowerCase();
+
       if (mode === "signup") {
         await account.create({
           userId: ID.unique(),
-          email: email.trim().toLowerCase(),
+          email: cleanEmail,
           password,
           name: name.trim()
         });
       }
+
       await account.createEmailPasswordSession({
-        email: email.trim().toLowerCase(),
+        email: cleanEmail,
         password
       });
+
       router.replace("/dashboard");
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : "Authentication failed. Please try again.";
-      setError(message.includes("user_already_exists")
-        ? "An account already exists for this email. Switch to Sign in."
-        : message);
+      const rawMessage = cause instanceof Error ? cause.message.toLowerCase() : "";
+
+      if (rawMessage.includes("user_already_exists") || rawMessage.includes("user already exists")) {
+        setError("An account already uses this email address. Switch to Sign in.");
+      } else if (rawMessage.includes("invalid_credentials") || rawMessage.includes("invalid credentials")) {
+        setError("That email and password do not match. Check them and try again.");
+      } else {
+        setError(mode === "signup"
+          ? "We couldn't create your account. Check your details and try again."
+          : "We couldn't sign you in. Check your details and try again.");
+      }
     } finally {
       setBusy(false);
     }
   }
 
-  function startOAuth(provider: OAuthProvider, label: string) {
+  function startGoogleSignIn() {
     setError("");
-    setOauthBusy(label);
-    const origin = window.location.origin;
+    setOauthBusy(true);
+
     try {
+      const origin = window.location.origin;
       getAppwriteAccount().createOAuth2Session({
-        provider,
+        provider: OAuthProvider.Google,
         success: origin + "/dashboard",
         failure: origin + "/login?auth=failed"
       });
-    } catch (cause) {
-      setOauthBusy("");
-      setError(cause instanceof Error ? cause.message : "The sign-in provider could not be opened.");
+    } catch {
+      setOauthBusy(false);
+      setError("Google sign-in could not start. Check the registered Appwrite web platform for this address.");
     }
   }
 
@@ -69,86 +91,128 @@ export default function LoginPage() {
     && new URLSearchParams(window.location.search).get("auth") === "failed";
 
   return (
-    <main className="auth-shell">
-      <div className="auth-card auth-card-modern">
-        <Link href="/" className="brand-lockup">
-          <span className="brand-mark"><BookOpen size={19} /></span>
-          <span>modi<span className="brand-dot">.</span></span>
-        </Link>
+    <main className="auth-v2-shell">
+      <section className="auth-v2-card" aria-labelledby="auth-title">
+        <header className="auth-v2-header">
+          <Link href="/login" className="auth-v2-wordmark" aria-label="Modi sign in">
+            modi<span>.</span>
+          </Link>
+          <p className="auth-v2-audience">STUDENT STUDY SPACE</p>
+        </header>
 
-        <div className="auth-intro">
-          <span className="eyebrow"><Sparkles size={14} /> YOUR PATHWAY TO EXCELLENCE</span>
-          <h1>{mode === "signup" ? "Start your learning journey." : "Welcome back."}</h1>
-          <p>{mode === "signup"
-            ? "Create your free Modi account and build a study space around your Scottish qualifications."
-            : "Sign in to return to your subjects, study threads and exam history."}</p>
+        <div className="auth-v2-intro">
+          <p className="auth-v2-kicker">{mode === "login" ? "WELCOME BACK" : "GET STARTED"}</p>
+          <h1 id="auth-title">{mode === "login" ? "Sign in to Modi" : "Create your account"}</h1>
+          <p>{mode === "login"
+            ? "Pick up where you left off and get back to learning."
+            : "Create an account to start your study space."}</p>
         </div>
 
-        <div className="auth-provider-grid">
-          <button type="button" className="auth-provider-button" disabled={Boolean(oauthBusy) || busy}
-            onClick={() => startOAuth(OAuthProvider.Google, "Google")}>
-            <span className="provider-monogram provider-google">G</span>
-            <span>Continue with Google</span>
-            {oauthBusy === "Google" && <span className="provider-spinner" />}
-          </button>
-          {APPLE_AUTH_ENABLED && (
-            <button type="button" className="auth-provider-button" disabled={Boolean(oauthBusy) || busy}
-              onClick={() => startOAuth(OAuthProvider.Apple, "Apple")}>
-              <span className="provider-monogram provider-apple">●</span>
-              <span>Continue with Apple</span>
-              {oauthBusy === "Apple" && <span className="provider-spinner" />}
-            </button>
-          )}
-        </div>
+        <button
+          type="button"
+          className="auth-v2-google"
+          disabled={Boolean(oauthBusy) || busy}
+          onClick={startGoogleSignIn}
+        >
+          <GoogleMark />
+          <span>{oauthBusy ? "Opening Google…" : "Continue with Google"}</span>
+        </button>
 
-        <div className="auth-divider"><span>or use your email</span></div>
+        <div className="auth-v2-divider"><span>or use your email</span></div>
 
-        <form onSubmit={submit} className="auth-form">
+        <form onSubmit={submit} className="auth-v2-form">
           {mode === "signup" && (
-            <label>Full name
-              <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name"
-                autoComplete="name" required minLength={2} maxLength={120} />
+            <label>
+              Full name
+              <input
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="Your name"
+                autoComplete="name"
+                required
+                minLength={2}
+                maxLength={120}
+              />
             </label>
           )}
-          <label>Email address
-            <div className="input-with-icon"><Mail size={17} />
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com" autoComplete="email" required />
-            </div>
+
+          <label>
+            Email address
+            <span className="auth-v2-input">
+              <Mail size={18} aria-hidden="true" />
+              <input
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@example.com"
+                autoComplete="email"
+                required
+              />
+            </span>
           </label>
-          <label>Password
-            <div className="input-with-icon"><LockKeyhole size={17} />
-              <input type={showPassword ? "text" : "password"} value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 8 characters"
+
+          <label>
+            Password
+            <span className="auth-v2-input">
+              <LockKeyhole size={18} aria-hidden="true" />
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder={mode === "signup" ? "At least 8 characters" : "Enter your password"}
                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                required minLength={8} />
-              <button type="button" className="icon-button" aria-label={showPassword ? "Hide password" : "Show password"}
-                onClick={() => setShowPassword((value) => !value)}>
-                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                required
+                minLength={8}
+              />
+              <button
+                type="button"
+                className="auth-v2-password-toggle"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                onClick={() => setShowPassword((visible) => !visible)}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
-            </div>
+            </span>
           </label>
-          {mode === "login" && <p className="auth-recovery-link"><Link href="/reset-password">Forgot your password?</Link></p>}
-          {(error || oauthFailed) && <p className="form-error" role="alert">
-            {error || "Sign-in could not be completed. Try Google or sign in with your email and password."}
-          </p>}
-          <button className="primary-button full-width" disabled={busy || Boolean(oauthBusy)} type="submit">
-            {busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}
-            <ArrowRight size={17} />
+
+          {mode === "login" && (
+            <div className="auth-v2-forgot">
+              <Link href="/reset-password">Forgot password?</Link>
+            </div>
+          )}
+
+          {(error || oauthFailed) && (
+            <p className="auth-v2-error" role="alert">
+              {error || "Google sign-in was not completed. Try again or use your email and password."}
+            </p>
+          )}
+
+          <button className="auth-v2-submit" disabled={busy || Boolean(oauthBusy)} type="submit">
+            <span>{busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}</span>
+            <ArrowRight size={18} aria-hidden="true" />
           </button>
         </form>
 
-        <p className="auth-switch">
-          {mode === "signup" ? "Already have an account?" : "New to Modi?"}
-          <button type="button" onClick={() => { setMode(mode === "signup" ? "login" : "signup"); setError(""); }}>
-            {mode === "signup" ? "Sign in" : "Create an account"}
+        <p className="auth-v2-switch">
+          {mode === "login" ? "New to Modi?" : "Already have an account?"}
+          <button
+            type="button"
+            onClick={() => {
+              setMode(mode === "login" ? "signup" : "login");
+              setError("");
+            }}
+          >
+            {mode === "login" ? "Create an account" : "Sign in"}
           </button>
         </p>
 
-        <p className="auth-note">Your account is secured by Appwrite. New accounts complete a short study and privacy setup before entering Modi.</p>
-      </div>
-      <footer className="auth-footer">Modi · Your Pathway to Excellence · by Modupath</footer>
+        <p className="auth-v2-privacy">
+          Your account is managed securely by Appwrite. Read the{" "}
+          <Link href="/privacy">privacy information</Link>.
+        </p>
+      </section>
+
+      <footer className="auth-v2-footer">Modi by Modupath · Made for learning in Scotland</footer>
     </main>
   );
 }
