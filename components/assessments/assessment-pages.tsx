@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import ReactMarkdown, { type Components } from "react-markdown";
 import { authenticatedFetch } from "@/lib/client-api";
 import { ModiDiagram } from "@/components/diagrams/modi-diagram";
+import { DiagramRenderer } from "@/components/DiagramRenderer";
 import { parseModiDiagram, type ModiDiagramSpec } from "@/lib/diagrams/schema";
 import { ArrowLeft, BookOpen, CheckCircle2, Clock3, LoaderCircle, LockKeyhole, Printer, ShieldCheck } from "lucide-react";
 
@@ -52,14 +53,18 @@ function QuestionContent({ question }: { question: Question }) {
   const components: Components = {
     code({ className, children, ...props }) {
       const language = /language-([\w-]+)/.exec(className ?? "")?.[1];
+      const source = String(children).replace(/\n$/, "");
+      if (language === "mermaid" || language === "jsxgraph" || language === "svg") {
+        return <DiagramRenderer language={language} source={source} />;
+      }
       if (language !== "modi-diagram") return <code className={className} {...props}>{children}</code>;
-      const parsed = parseModiDiagram(String(children).replace(/\n$/, ""));
+      const parsed = parseModiDiagram(source);
       return parsed.success
         ? <ModiDiagram spec={parsed.data} />
         : <p className="assessment-diagram-error">This question diagram failed validation and was not rendered.</p>;
     },
     pre({ children }) {
-      if (isValidElement(children) && children.type === ModiDiagram) return <>{children}</>;
+      if (isValidElement(children) && (children.type === ModiDiagram || children.type === DiagramRenderer)) return <>{children}</>;
       return <pre>{children}</pre>;
     },
   };
@@ -282,17 +287,28 @@ export function TimedAssessmentPage() {
 
   useEffect(() => {
     let cancelled = false;
-    void refresh().catch((reason: unknown) => {
-      if (!cancelled) setNotice(reason instanceof Error ? reason.message : "The attempt could not be loaded.");
-    }).finally(() => { if (!cancelled) setLoading(false); });
+    void apiGet<AttemptPayload>("/api/assessments?attemptId=" + encodeURIComponent(attemptId))
+      .then((next) => {
+        if (cancelled) return;
+        setPayload(next);
+        setAnswers(next.attempt.answers);
+        latestAnswers.current = next.attempt.answers;
+        lastSaved.current = JSON.stringify(next.attempt.answers);
+        setRemaining(next.attempt.remainingSeconds);
+        ready.current = true;
+      })
+      .catch((reason: unknown) => {
+        if (!cancelled) setNotice(reason instanceof Error ? reason.message : "The attempt could not be loaded.");
+      })
+      .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [refresh]);
+  }, [attemptId]);
 
   useEffect(() => {
     if (!payload || payload.attempt.status !== "active") return;
     const timer = window.setInterval(() => setRemaining((value) => Math.max(0, value - 1)), 1000);
     return () => window.clearInterval(timer);
-  }, [payload?.attempt.status, payload?.attempt.id]);
+  }, [payload]);
 
   const submitAttempt = useCallback(async (expiredAutomatically = false) => {
     if (submitLock.current || !payload) return;
@@ -321,7 +337,7 @@ export function TimedAssessmentPage() {
 
   useEffect(() => {
     if (payload?.attempt.status === "active" && remaining <= 0 && ready.current) void submitAttempt(true);
-  }, [payload?.attempt.status, remaining, submitAttempt]);
+  }, [payload, remaining, submitAttempt]);
 
   const queueSave = useCallback((snapshot: Record<string, string>) => {
     const snapshotJson = JSON.stringify(snapshot);
@@ -343,7 +359,7 @@ export function TimedAssessmentPage() {
     if (JSON.stringify(snapshot) === lastSaved.current) return;
     const timer = window.setTimeout(() => { void queueSave(snapshot); }, 700);
     return () => window.clearTimeout(timer);
-  }, [answers, payload?.attempt.status, queueSave]);
+  }, [answers, payload, queueSave]);
 
   useEffect(() => {
     const onVisibility = () => {
@@ -353,7 +369,7 @@ export function TimedAssessmentPage() {
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, [queueSave, payload?.attempt.status]);
+  }, [payload, queueSave]);
 
   async function retryMarking() {
     setBusy(true);

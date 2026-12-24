@@ -1,6 +1,6 @@
 /** Capability manifest. A capability is executable only when its authenticated handler is wired. */
 export const MODI_CAPABILITIES = [
-  { name: "render_native_diagram", purpose: "Render an assistant-authored universal vector scene as a validated responsive SVG in chat and printable assessment papers.", status: "implemented-in-student-chat-and-assessment-paper", access: "assistant-response-only" },
+  { name: "render_native_diagram", purpose: "Render Mermaid flow diagrams, schema-validated interactive JSXGraph plots and sanitised SVG technical diagrams in chat, timed assessments and print/PDF question papers; provide local PNG/SVG downloads.", status: "implemented-in-student-chat-and-assessment-paper", access: "assistant-response-only" },
   { name: "create_practice_exam", purpose: "Generate an original paper with a private rubric, validate it, and save a draft paper for the authenticated student.", status: "implemented-in-assessment-route", access: "current-student-only" },
   { name: "start_timed_assessment", purpose: "Start a locked exam attempt using a server-recorded start time and immutable expiry timestamp.", status: "implemented-in-assessment-route", access: "current-student-only" },
   { name: "save_assessment_answers", purpose: "Autosave answers while the server confirms the attempt remains active and before its deadline.", status: "implemented-in-assessment-route", access: "current-student-only" },

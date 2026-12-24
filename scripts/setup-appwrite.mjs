@@ -72,7 +72,7 @@ const tables = [
     indexes: [
       { key: "owner_lookup", type: "key", columns: ["userId"] },
       { key: "thread_time", type: "key", columns: ["threadId", "createdAt"] },
-      { key: "owner_thread_time", type: "key", columns: ["userId", "threadId", "createdAt"], orders: ["asc", "asc", "desc"] }
+      { key: "owner_thread_time", type: "key", columns: ["userId", "threadId", "createdAt"], orders: ["ASC", "ASC", "DESC"] }
     ]
   },
   {
@@ -86,7 +86,7 @@ const tables = [
       { key: "status_position", type: "key", columns: ["status", "position"] },
       { key: "user_status", type: "key", columns: ["userId", "status"] }
     ]
-  }
+  },
   {
     id: ids.papers, name: "Assessment Papers",
     columns: [

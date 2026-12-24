@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { ID } from "appwrite";
 import { getAppwriteAccount } from "@/lib/appwrite-client";
 import { ArrowRight, BookOpen, Eye, EyeOff, LockKeyhole, Mail, Sparkles } from "lucide-react";
@@ -38,7 +39,7 @@ export default function LoginPage() {
   return (
     <main className="auth-shell">
       <div className="auth-card">
-        <a href="/" className="brand-lockup"><span className="brand-mark"><BookOpen size={19} /></span><span>modi<span className="brand-dot">.</span></span></a>
+        <Link href="/" className="brand-lockup"><span className="brand-mark"><BookOpen size={19} /></span><span>modi<span className="brand-dot">.</span></span></Link>
         <div className="auth-intro">
           <span className="eyebrow"><Sparkles size={14} /> YOUR PATHWAY TO EXCELLENCE</span>
           <h1>{mode === "signup" ? "Start your learning journey." : "Welcome back."}</h1>

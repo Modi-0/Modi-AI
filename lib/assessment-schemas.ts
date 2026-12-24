@@ -5,7 +5,7 @@ export const AssessmentQuestionSchema = z.object({
   id: z.string().regex(/^q[0-9]{1,2}$/),
   number: z.number().int().min(1).max(20),
   topic: z.string().trim().min(2).max(100),
-  prompt: z.string().trim().min(12).max(2400),
+  prompt: z.string().trim().min(12).max(14_000),
   marks: z.number().int().min(1).max(15),
   diagram: ModiDiagramSchema.optional(),
 }).strict();

@@ -1,12 +1,15 @@
 "use client";
 
 import { FormEvent, KeyboardEvent, isValidElement, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { getAppwriteAccount } from "@/lib/appwrite-client";
 import { authenticatedFetch } from "@/lib/client-api";
 import { ModiDiagram } from "@/components/diagrams/modi-diagram";
+import { DiagramRenderer } from "@/components/DiagramRenderer";
 import { parseModiDiagram } from "@/lib/diagrams/schema";
 import {
   BookOpen, CircleHelp, GraduationCap, LogOut, Menu, MessageSquare, Plus, Send, Sparkles, SquarePen, Trash2, X, Zap
@@ -51,13 +54,17 @@ function ModiDiagramErrorMessage({ message }: { message: string }) {
 const markdownComponents: Components = {
   code({ className, children, ...props }) {
     const language = /language-([\w-]+)/.exec(className ?? "")?.[1];
+    const source = String(children).replace(/\n$/, "");
+    if (language === "mermaid" || language === "jsxgraph" || language === "svg") {
+      return <DiagramRenderer language={language} source={source} />;
+    }
     if (language !== "modi-diagram") return <code className={className} {...props}>{children}</code>;
-    const parsed = parseModiDiagram(String(children).replace(/\n$/, ""));
+    const parsed = parseModiDiagram(source);
     if (!parsed.success) return <ModiDiagramErrorMessage message={parsed.error} />;
     return <ModiDiagram spec={parsed.data} />;
   },
   pre({ children }) {
-    if (isValidElement(children) && (children.type === ModiDiagram || children.type === ModiDiagramErrorMessage)) return <>{children}</>;
+    if (isValidElement(children) && (children.type === ModiDiagram || children.type === ModiDiagramErrorMessage || children.type === DiagramRenderer)) return <>{children}</>;
     return <pre>{children}</pre>;
   },
 };
@@ -77,6 +84,7 @@ function MessageBody({ content, allowDiagrams = false }: { content: string; allo
 }
 
 export default function ModiDashboard() {
+  const router = useRouter();
   const [bootstrap, setBootstrap] = useState<Bootstrap | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -344,7 +352,7 @@ export default function ModiDashboard() {
 
   async function signOut() {
     try { await getAppwriteAccount().deleteSession({ sessionId: "current" }); } catch { /* a revoked session still returns to login */ }
-    window.location.href = "/login";
+    router.replace("/login");
   }
 
   const threadGroups = useMemo(() => {
@@ -364,7 +372,7 @@ export default function ModiDashboard() {
     <main className="dashboard-shell">
       {mobileSidebarOpen && <button className="sidebar-scrim" aria-label="Close sidebar" onClick={() => setMobileSidebarOpen(false)} />}
       <aside className={`study-sidebar ${mobileSidebarOpen ? "sidebar-open" : ""}`}>
-        <div className="sidebar-head"><a href="/" className="brand-lockup"><span className="brand-mark"><BookOpen size={18} /></span><span>modi<span className="brand-dot">.</span></span></a><button className="icon-button mobile-close" onClick={() => setMobileSidebarOpen(false)} aria-label="Close sidebar"><X size={18} /></button></div>
+        <div className="sidebar-head"><Link href="/" className="brand-lockup"><span className="brand-mark"><BookOpen size={18} /></span><span>modi<span className="brand-dot">.</span></span></Link><button className="icon-button mobile-close" onClick={() => setMobileSidebarOpen(false)} aria-label="Close sidebar"><X size={18} /></button></div>
         <button className="sidebar-new" onClick={() => selectedSubjectId && void createThread(selectedSubjectId)} disabled={!selectedSubjectId}><SquarePen size={16} /> New study thread <span>⌘ K</span></button>
         <div className="sidebar-section-head"><span>YOUR SUBJECTS</span><button className="icon-button" aria-label="Add subject" onClick={() => setShowSubjectForm((value) => !value)}><Plus size={16} /></button></div>
         {showSubjectForm && <form className="subject-form" onSubmit={createSubject}><input value={subjectName} onChange={(e) => setSubjectName(e.target.value)} placeholder="Subject name" required maxLength={120} /><select value={subjectStage} onChange={(e) => setSubjectStage(e.target.value as StudyStage)}>{stages.map((stage) => <option key={stage}>{stage}</option>)}</select><button type="submit" disabled={subjectBusy}>{subjectBusy ? "Adding…" : "Add subject"}</button></form>}
@@ -390,10 +398,10 @@ export default function ModiDashboard() {
           </div>
         </div>
         {notice && <div className="notice-banner" role="status"><span>{notice}</span><button className="icon-button" onClick={() => setNotice("")} aria-label="Dismiss notice"><X size={15} /></button></div>}
-        <div className="composer-wrap"><div className="coach-head"><span><Sparkles size={14} /> SCOTTISH EXAM COACH</span><span className="coach-sub">Quick actions</span></div><div className="quick-actions">{quickPrompts.map((item) => <button key={item.label} onClick={() => item.label === "Create timed assessment" ? ((selectedThread?.subjectId ?? selectedSubjectId) ? window.location.assign("/assessments/new?subjectId=" + encodeURIComponent(selectedThread?.subjectId ?? selectedSubjectId)) : setNotice("Select a subject before creating an assessment.")) : setInput((value) => value ? `${value}\n\n${item.prompt}` : item.prompt)}>{item.label}</button>)}</div><form className="composer" onSubmit={sendMessage}><textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={handleComposerKeyDown} placeholder={selectedThread ? "Ask Modi anything about your studies…" : "Choose a subject to begin…"} rows={2} maxLength={12_000} disabled={!selectedThreadId} /><div className="composer-foot"><span>Enter to send · Shift + Enter for a new line · {activeRequests}/{MAX_ACTIVE_PER_STUDENT} active question{MAX_ACTIVE_PER_STUDENT === 1 ? "" : "s"}</span><button className="send-button" type="submit" disabled={!input.trim() || !selectedThreadId || activeRequests >= MAX_ACTIVE_PER_STUDENT}><Send size={17} /><span>Send</span></button></div></form><p className="composer-disclaimer">Modi can make mistakes. Check important information against your course materials and official guidance.</p></div>
+        <div className="composer-wrap"><div className="coach-head"><span><Sparkles size={14} /> SCOTTISH EXAM COACH</span><span className="coach-sub">Quick actions</span></div><div className="quick-actions">{quickPrompts.map((item) => <button key={item.label} onClick={() => item.label === "Create timed assessment" ? ((selectedThread?.subjectId ?? selectedSubjectId) ? router.push("/assessments/new?subjectId=" + encodeURIComponent(selectedThread?.subjectId ?? selectedSubjectId)) : setNotice("Select a subject before creating an assessment.")) : setInput((value) => value ? `${value}\n\n${item.prompt}` : item.prompt)}>{item.label}</button>)}</div><form className="composer" onSubmit={sendMessage}><textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={handleComposerKeyDown} placeholder={selectedThread ? "Ask Modi anything about your studies…" : "Choose a subject to begin…"} rows={2} maxLength={12_000} disabled={!selectedThreadId} /><div className="composer-foot"><span>Enter to send · Shift + Enter for a new line · {activeRequests}/{MAX_ACTIVE_PER_STUDENT} active question{MAX_ACTIVE_PER_STUDENT === 1 ? "" : "s"}</span><button className="send-button" type="submit" disabled={!input.trim() || !selectedThreadId || activeRequests >= MAX_ACTIVE_PER_STUDENT}><Send size={17} /><span>Send</span></button></div></form><p className="composer-disclaimer">Modi can make mistakes. Check important information against your course materials and official guidance.</p></div>
       </section>
 
-      {showOnboarding && <div className="modal-backdrop"><form className="onboarding-modal" onSubmit={completeOnboarding}><div className="modal-brand"><span className="brand-mark"><BookOpen size={17} /></span><span>modi<span className="brand-dot">.</span></span></div><span className="eyebrow">LET'S SET UP YOUR STUDY SPACE</span><h2>First, tell Modi about your learning.</h2><p>We’ll use these details to set the right level and make your study space relevant.</p><label>Your name<input value={onboardingName} onChange={(e) => setOnboardingName(e.target.value)} required minLength={2} maxLength={120} /></label><label>Your study stage<select value={onboardingStage} onChange={(e) => setOnboardingStage(e.target.value as StudyStage)}>{stages.map((stage) => <option key={stage}>{stage}</option>)}</select></label><label>School, college or university <span className="optional-label">Optional</span><input value={institution} onChange={(e) => setInstitution(e.target.value)} placeholder="Institution name" maxLength={180} /></label><label>Your current goal <span className="optional-label">Optional</span><textarea value={targetGoal} onChange={(e) => setTargetGoal(e.target.value)} rows={2} placeholder="For example: build confidence in Higher Mathematics…" maxLength={500} /></label><button className="primary-button full-width" disabled={onboardingBusy}>{onboardingBusy ? "Saving your profile…" : "Create my study space"}<ArrowForwardIcon /></button><span className="modal-footnote">Your profile is private to your account.</span></form></div>}
+      {showOnboarding && <div className="modal-backdrop"><form className="onboarding-modal" onSubmit={completeOnboarding}><div className="modal-brand"><span className="brand-mark"><BookOpen size={17} /></span><span>modi<span className="brand-dot">.</span></span></div><span className="eyebrow">LET&apos;S SET UP YOUR STUDY SPACE</span><h2>First, tell Modi about your learning.</h2><p>We’ll use these details to set the right level and make your study space relevant.</p><label>Your name<input value={onboardingName} onChange={(e) => setOnboardingName(e.target.value)} required minLength={2} maxLength={120} /></label><label>Your study stage<select value={onboardingStage} onChange={(e) => setOnboardingStage(e.target.value as StudyStage)}>{stages.map((stage) => <option key={stage}>{stage}</option>)}</select></label><label>School, college or university <span className="optional-label">Optional</span><input value={institution} onChange={(e) => setInstitution(e.target.value)} placeholder="Institution name" maxLength={180} /></label><label>Your current goal <span className="optional-label">Optional</span><textarea value={targetGoal} onChange={(e) => setTargetGoal(e.target.value)} rows={2} placeholder="For example: build confidence in Higher Mathematics…" maxLength={500} /></label><button className="primary-button full-width" disabled={onboardingBusy}>{onboardingBusy ? "Saving your profile…" : "Create my study space"}<ArrowForwardIcon /></button><span className="modal-footnote">Your profile is private to your account.</span></form></div>}
     </main>
   );
 }

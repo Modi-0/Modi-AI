@@ -432,3 +432,36 @@ button:disabled { cursor: not-allowed; opacity: .48; }
   .assessment-answer-space { color:#333 !important; }
   .assessment-answer-space>div { min-height:34mm !important; background:repeating-linear-gradient(to bottom,transparent 0,transparent 8mm,#c6cbd2 8.2mm,transparent 8.5mm) !important; }
 }
+
+
+/* Browser-side Mermaid, JSXGraph and sanitised SVG output */
+.modi-rendered-diagram {
+  display: block;
+  width: 100%;
+  margin: 18px 0 22px;
+  padding: 13px;
+  overflow: hidden;
+  border: 1px solid #d7e0eb;
+  border-radius: 12px;
+  background: #fff;
+  color: #172235;
+  box-shadow: 0 8px 22px rgba(0,0,0,.08);
+}
+.modi-rendered-diagram-canvas { width:100%; min-width:0; overflow:hidden; }
+.modi-rendered-svg { width:100%; overflow:hidden; }
+.modi-rendered-svg > svg { display:block; width:100%; max-width:100%; height:auto; margin:0 auto; }
+.modi-rendered-svg svg text { font-family:Arial,sans-serif; }
+.modi-jxg-board { width:100%; max-width:100%; border:0; border-radius:8px; background:#fff; touch-action:pan-y; }
+.modi-diagram-downloads { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:9px; margin-top:11px; padding-top:10px; border-top:1px solid #e6ebf1; color:#5f6e80; font-size:10px; }
+.modi-diagram-downloads>div { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.modi-diagram-downloads button { display:inline-flex; align-items:center; gap:5px; min-height:29px; padding:0 8px; border:1px solid #d8e1eb; border-radius:7px; background:#f8fafc; color:#26384e; font-size:9px; font-weight:750; }
+.modi-diagram-downloads button:hover:not(:disabled) { border-color:#8baed8; background:#edf5ff; }
+.modi-diagram-downloads button:disabled { cursor:wait; opacity:.55; }
+.modi-diagram-downloads small { width:100%; color:#7b8796; font-size:9px; }
+.modi-diagram-format { display:inline-flex; align-items:center; gap:5px; margin-top:8px; color:#8190a2; font-size:8px; font-weight:800; letter-spacing:.09em; }
+.assessment-question-content .modi-rendered-diagram { margin:14px 0; break-inside:avoid; page-break-inside:avoid; }
+@media print {
+  .modi-diagram-downloads,.modi-diagram-format { display:none !important; }
+  .modi-rendered-diagram { break-inside:avoid-page; page-break-inside:avoid; border:0 !important; box-shadow:none !important; }
+  .modi-jxg-board { background:#fff !important; }
+}
