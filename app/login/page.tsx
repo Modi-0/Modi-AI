@@ -91,12 +91,6 @@ export default function LoginPage() {
             <span>Continue with Google</span>
             {oauthBusy === "Google" && <span className="provider-spinner" />}
           </button>
-          <button type="button" className="auth-provider-button" disabled={Boolean(oauthBusy) || busy}
-            onClick={() => startOAuth(OAuthProvider.Microsoft, "Microsoft")}>
-            <span className="provider-monogram provider-microsoft"><i /><i /><i /><i /></span>
-            <span>Continue with Microsoft / eligible school account</span>
-            {oauthBusy === "Microsoft" && <span className="provider-spinner" />}
-          </button>
           {APPLE_AUTH_ENABLED && (
             <button type="button" className="auth-provider-button" disabled={Boolean(oauthBusy) || busy}
               onClick={() => startOAuth(OAuthProvider.Apple, "Apple")}>
@@ -137,7 +131,7 @@ export default function LoginPage() {
           </label>
           {mode === "login" && <p className="auth-recovery-link"><Link href="/reset-password">Forgot your password?</Link></p>}
           {(error || oauthFailed) && <p className="form-error" role="alert">
-            {error || "Microsoft or school sign-in could not be completed. For an existing email account, sign in with email first, then link Microsoft in Settings."}
+            {error || "Sign-in could not be completed. Try Google or sign in with your email and password."}
           </p>}
           <button className="primary-button full-width" disabled={busy || Boolean(oauthBusy)} type="submit">
             {busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}
@@ -152,9 +146,6 @@ export default function LoginPage() {
           </button>
         </p>
 
-        <p className="auth-note"><ShieldCheck size={14} />
-          <span>School Microsoft accounts can sign in when the school identity provider is configured for Microsoft Entra ID. Some Glow aliases are Google identities rather than Microsoft sign-in addresses. See Settings to link a provider to an existing account.</span>
-        </p>
         <p className="auth-note">Your account is secured by Appwrite. New accounts complete a short study and privacy setup before entering Modi.</p>
       </div>
       <footer className="auth-footer">Modi · Your Pathway to Excellence · by Modupath</footer>
