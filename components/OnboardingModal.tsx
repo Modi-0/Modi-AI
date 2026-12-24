@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useMemo, useState } from "react";
+import Link from "next/link";
 import { BookOpen, Check, ChevronDown, GraduationCap, Plus, ShieldCheck, Sparkles, X } from "lucide-react";
 import { authenticatedFetch } from "@/lib/client-api";
 import { QUALIFICATION_LEVELS, SECONDARY_YEAR_GROUPS, SQA_SUBJECTS, type QualificationLevel, type SecondaryYearGroup, type SqaSubject } from "@/lib/sqa-subjects";
@@ -183,5 +184,5 @@ export function OnboardingModal({ initialName = "", onComplete }: Props) {
 }
 
 function LinkBrand() {
-  return <a href="/" className="modi-onboarding-brand"><span><BookOpen size={16} /></span>modi<span>.</span></a>;
+  return <Link href="/" className="modi-onboarding-brand"><span><BookOpen size={16} /></span>modi<span>.</span></Link>;
 }
