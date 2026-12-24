@@ -349,7 +349,6 @@ export function DiagramRenderer({ language, source }: { language: DiagramLanguag
             startOnLoad: false,
             securityLevel: "strict",
             theme: "default",
-            htmlLabels: false,
             flowchart: { useMaxWidth: true },
             themeVariables: { fontFamily: "Arial, sans-serif" },
           });
