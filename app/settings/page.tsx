@@ -65,6 +65,7 @@ export default function SettingsPage() {
     // load performs asynchronous network I/O before applying the returned settings.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load().catch((cause) => {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (active) setError(cause instanceof Error ? cause.message : "Your settings could not be loaded.");
     });
     return () => { active = false; };
