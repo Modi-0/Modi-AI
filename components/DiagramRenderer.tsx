@@ -334,6 +334,8 @@ export function DiagramRenderer({ language, source }: { language: DiagramLanguag
     let active = true;
     let board: JXGBoard | undefined;
     let releaseBoard: ((value: JXGBoard) => void) | undefined;
+    // Reset render output when the external diagram input changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setError("");
     setSvgMarkup("");
     setReady(false);
@@ -343,8 +345,8 @@ export function DiagramRenderer({ language, source }: { language: DiagramLanguag
       try {
         if (language === "mermaid") {
           if (source.length > 30_000) throw new Error("The Mermaid source is too long.");
-          const module = await import("mermaid");
-          const mermaid = module.default;
+          const mermaidModule = await import("mermaid");
+          const mermaid = mermaidModule.default;
           mermaid.initialize({
             startOnLoad: false,
             securityLevel: "strict",
