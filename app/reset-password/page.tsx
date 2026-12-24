@@ -21,6 +21,7 @@ export default function ResetPasswordPage() {
     const secret = params.get("secret");
     // The URL fragment is external browser state; sync it once after hydration.
     // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (userId && secret) setRecovery({ userId, secret });
   }, []);
 
