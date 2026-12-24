@@ -336,9 +336,14 @@ export function DiagramRenderer({ language, source }: { language: DiagramLanguag
     let releaseBoard: ((value: JXGBoard) => void) | undefined;
     // Reset render output when the external diagram input changes.
     // eslint-disable-next-line react-hooks/set-state-in-effect
+    // Reset render state when the diagram input changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setError("");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSvgMarkup("");
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setReady(false);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setDownloadError("");
 
     const render = async () => {
