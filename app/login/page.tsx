@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ID, OAuthProvider } from "appwrite";
 import { getAppwriteAccount } from "@/lib/appwrite-client";
-import { ArrowRight, BookOpen, Eye, EyeOff, LockKeyhole, Mail, Sparkles, ShieldCheck } from "lucide-react";
+import { ArrowRight, BookOpen, Eye, EyeOff, LockKeyhole, Mail, Sparkles } from "lucide-react";
 
 const APPLE_AUTH_ENABLED = process.env.NEXT_PUBLIC_ENABLE_APPLE_AUTH === "true";
 
