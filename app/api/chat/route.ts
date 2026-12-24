@@ -235,11 +235,13 @@ export async function POST(request: Request) {
         ].slice(-8);
         emit(controller, "status", { state: "thinking" });
 
+        const diagramRelatedRequest = /\\b(diagram|draw|illustrat|label(?:led|ed)?|schematic|flowchart|graph|plot|circuit|apparatus|lens|cell structure|particle model|logic gate|molecule|anatomy)\\b/i.test(parsed.data.content);
+
         for await (const token of streamModiResponse({
           instructions: [constitutionPrompt, buildModiSystemPrompt(profile.stage as StudyStage, String(subject.name))].join("\n\n"),
           messages,
           abortSignal: abortController.signal,
-          maxOutputTokens: 1_200,
+          maxOutputTokens: diagramRelatedRequest ? 2_400 : 1_200,
           onEvent: (event) => {
             if (event.type === "provider_attempt") {
               provider = event.provider;
