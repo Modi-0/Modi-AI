@@ -38,7 +38,8 @@ export async function loadModiConstitutionPrompt(
     !diagramStandard.includes("Invocation protocol") ||
     !diagramStandard.includes("Scientific, mathematical and assessment accuracy") ||
     !diagramStandard.includes("The six implemented formats are graph") ||
-    !diagramStandard.includes("Universal vector scene format")
+    !diagramStandard.includes("Universal vector scene format"),
+    !diagramStandard.includes("current symbol catalogue includes")
   ) {
     throw new Error("A required published Modi governance document is missing required sections.");
   }
