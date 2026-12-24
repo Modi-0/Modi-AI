@@ -402,7 +402,7 @@ function VectorSceneDiagram({ spec }: { spec: ModiVectorSceneSpec }) {
   const arrowColours = Array.from(new Set(spec.elements
     .filter((element) => (element.type === "line" && (element.arrowStart || element.arrowEnd)) || (element.type === "polyline" && element.arrowEnd) || (element.type === "connector" && (element.arrowStart || element.arrowEnd)))
     .map((element) => element.stroke ?? "#9bbde8")));
-  const markers = new Map(arrowColours.map((colour, index) => [colour, `${markerBase}-${index}`]));
+  const markers = new Map(arrowColours.map((colour, index) => [colour, `${markerBase}-${index}`] as const));
   return (
     <DiagramShell spec={spec}>
       <svg
