@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MODI_DIAGRAM_SYMBOLS } from "@/lib/diagrams/symbols";
 
 const diagramTitle = z.string().trim().min(2).max(100);
 const altText = z.string().trim().min(8).max(240);
@@ -207,6 +208,16 @@ const vectorElements = z.union([
   }),
   z.object({
     ...commonElement,
+    type: z.literal("symbol"),
+    symbol: z.enum(MODI_DIAGRAM_SYMBOLS),
+    x: coordinate, y: coordinate,
+    width: z.number().finite().min(20).max(300),
+    height: z.number().finite().min(20).max(300),
+    rotation: z.number().finite().min(-360).max(360).optional(),
+    label: z.string().trim().max(60).optional(),
+  }).strict(),
+  z.object({
+    ...commonElement,
     type: z.literal("connector"),
     points: z.array(vectorPoint).min(2).max(20),
     arrowStart: z.boolean().optional(),
@@ -249,6 +260,9 @@ const vectorSceneSchema = z.object({
     }
     if ("height" in element && "y" in element && element.y + element.height > scene.height) {
       ctx.addIssue({ code: "custom", message: "Rectangle exceeds the diagram canvas height.", path: ["elements", index, "height"] });
+    }
+    if (element.type === "symbol" && (element.x + element.width > scene.width || element.y + element.height > scene.height)) {
+      ctx.addIssue({ code: "custom", message: "Diagram symbol exceeds the canvas.", path: ["elements", index] });
     }
     if (element.type === "circle" && (element.cx - element.radius < 0 || element.cy - element.radius < 0 || element.cx + element.radius > scene.width || element.cy + element.radius > scene.height)) {
       ctx.addIssue({ code: "custom", message: "Circle exceeds the diagram canvas.", path: ["elements", index] });
