@@ -2,6 +2,7 @@
 
 import { useId, type ReactNode } from "react";
 import type { ModiDiagramSpec, ModiVectorElement, ModiVectorSceneSpec } from "@/lib/diagrams/schema";
+import { ModiDiagramSymbol } from "@/components/diagrams/symbols";
 
 const palette = ["#8db8f2", "#54c5a4", "#edb86b", "#c19af0"];
 const numberLabel = (value: number) => Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
@@ -357,6 +358,22 @@ function VectorElement({ element, markers }: { element: ModiVectorElement; marke
       );
     case "path":
       return <path d={element.d} {...paint} />;
+    case "symbol":
+      return (
+        <ModiDiagramSymbol
+          name={element.symbol}
+          x={element.x}
+          y={element.y}
+          width={element.width}
+          height={element.height}
+          rotation={element.rotation}
+          stroke={element.stroke}
+          fill={element.fill}
+          strokeWidth={element.strokeWidth}
+          opacity={element.opacity}
+          label={element.label}
+        />
+      );
     case "connector": {
       const points = element.points.map((point) => `${point.x},${point.y}`).join(" ");
       const middle = element.points[Math.floor(element.points.length / 2)];
