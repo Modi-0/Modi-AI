@@ -4,7 +4,6 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { Download, FileImage, FileCode2 } from "lucide-react";
 import { z } from "zod";
-import "@/../public/vendor/jsxgraph.css";
 
 export type DiagramLanguage = "mermaid" | "jsxgraph" | "svg";
 
