@@ -157,7 +157,7 @@ export function OnboardingModal({ initialName = "", onComplete }: Props) {
           </label>
 
           <div className="modi-privacy-panel">
-            <div className="modi-section-heading"><span className="modi-section-icon"><ShieldCheck size={17} /></span><div><strong>Privacy and your learning data</strong><small>Read the <a href="/privacy" target="_blank" rel="noreferrer">Modi privacy notice</a> before continuing.</small></div></div>
+            <div className="modi-section-heading"><span className="modi-section-icon"><ShieldCheck size={17} /></span><div><strong>Privacy and your learning data</strong><small>Read the <Link href="/privacy" target="_blank" rel="noreferrer">Modi privacy notice</Link> before continuing.</small></div></div>
             <p>Modi stores your profile, subjects, study conversations and practice assessment records in its Appwrite EU project. The text you send to Modi may also be processed by the AI providers configured by Modupath to generate a reply. Do not enter passwords or sensitive personal information in chat.</p>
             <label className="modi-consent-check">
               <input type="checkbox" checked={privacyAccepted} onChange={(event) => setPrivacyAccepted(event.target.checked)} />
