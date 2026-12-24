@@ -79,7 +79,7 @@ export function ModiDiagram({ spec }: { spec: ModiDiagramSpec }) {
       <svg className="modi-diagram-svg" viewBox={"0 0 " + spec.width + " " + spec.height}
         role="img" aria-label={spec.altText} xmlns="http://www.w3.org/2000/svg">
         <defs>
-          {arrowColours.map((colour, index) => (
+          {arrowColours.map((colour) => (
             <marker key={colour} id={markers.get(colour)} markerWidth="10" markerHeight="10"
               refX="8" refY="5" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
               <path d="M 0 0 L 10 5 L 0 10 z" fill={colour} />
