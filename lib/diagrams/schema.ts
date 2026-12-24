@@ -3,6 +3,16 @@ import { z } from "zod";
 const diagramTitle = z.string().trim().min(2).max(100);
 const altText = z.string().trim().min(8).max(240);
 const caption = z.string().trim().max(200).optional();
+const coordinate = z.number().finite().min(-2000).max(2000);
+const canvasCoordinate = z.number().finite().min(0).max(1200);
+const safeColour = z.string().regex(/^(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|none)$/);
+const commonElement = {
+  id: z.string().trim().min(1).max(32).regex(/^[a-zA-Z0-9_-]+$/),
+  stroke: safeColour.optional(),
+  fill: safeColour.optional(),
+  strokeWidth: z.number().finite().min(0).max(24).optional(),
+  opacity: z.number().finite().min(0).max(1).optional(),
+};
 
 const graphSchema = z.object({
   type: z.literal("graph"),
@@ -137,20 +147,130 @@ const particleModelSchema = z.object({
   }
 });
 
+const vectorPoint = z.object({ x: coordinate, y: coordinate }).strict();
+
+const vectorElements = z.union([
+  z.object({
+    ...commonElement,
+    type: z.literal("rect"),
+    x: coordinate, y: coordinate, width: z.number().finite().min(0).max(2000), height: z.number().finite().min(0).max(2000),
+    radius: z.number().finite().min(0).max(200).optional(),
+  }).strict(),
+  z.object({
+    ...commonElement,
+    type: z.literal("circle"),
+    cx: coordinate, cy: coordinate, radius: z.number().finite().min(0.1).max(1000),
+  }).strict(),
+  z.object({
+    ...commonElement,
+    type: z.literal("ellipse"),
+    cx: coordinate, cy: coordinate, rx: z.number().finite().min(0.1).max(1000), ry: z.number().finite().min(0.1).max(1000),
+  }).strict(),
+  z.object({
+    ...commonElement,
+    type: z.literal("line"),
+    x1: coordinate, y1: coordinate, x2: coordinate, y2: coordinate,
+    arrowStart: z.boolean().optional(), arrowEnd: z.boolean().optional(),
+  }).strict(),
+  z.object({
+    ...commonElement,
+    type: z.literal("polyline"),
+    points: z.array(vectorPoint).min(2).max(40),
+    arrowEnd: z.boolean().optional(),
+  }).strict(),
+  z.object({
+    ...commonElement,
+    type: z.literal("polygon"),
+    points: z.array(vectorPoint).min(3).max(40),
+  }).strict(),
+  z.object({
+    ...commonElement,
+    type: z.literal("text"),
+    x: coordinate, y: coordinate,
+    text: z.string().min(1).max(160),
+    fontSize: z.number().finite().min(8).max(64).default(16),
+    anchor: z.enum(["start", "middle", "end"]).default("start"),
+    weight: z.enum(["normal", "medium", "bold"]).default("normal"),
+    rotation: z.number().finite().min(-360).max(360).optional(),
+  }).strict(),
+  z.object({
+    ...commonElement,
+    type: z.literal("path"),
+    d: z.string().min(1).max(800).regex(/^[MmLlHhVvCcQqZz0-9eE+.,\s-]+$/),
+  }).strict().superRefine((value, ctx) => {
+    const numbers = value.d.match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g) ?? [];
+    if (numbers.length > 160 || numbers.some((entry) => !Number.isFinite(Number(entry)) || Math.abs(Number(entry)) > 2000)) {
+      ctx.addIssue({ code: "custom", message: "Path contains too many or out-of-range coordinates.", path: ["d"] });
+    }
+    if (!/[Mm]/.test(value.d)) {
+      ctx.addIssue({ code: "custom", message: "SVG paths must begin with a move command.", path: ["d"] });
+    }
+  }),
+  z.object({
+    ...commonElement,
+    type: z.literal("connector"),
+    points: z.array(vectorPoint).min(2).max(20),
+    arrowStart: z.boolean().optional(),
+    arrowEnd: z.boolean().optional(),
+    label: z.string().trim().max(80).optional(),
+  }).strict(),
+]);
+
+const vectorSceneSchema = z.object({
+  type: z.literal("vector"),
+  title: diagramTitle,
+  altText,
+  caption,
+  width: z.number().finite().int().min(300).max(1200),
+  height: z.number().finite().int().min(200).max(1200),
+  elements: z.array(vectorElements).min(1).max(100),
+}).strict().superRefine((scene, ctx) => {
+  const ids = scene.elements.map((element) => element.id);
+  if (new Set(ids).size !== ids.length) {
+    ctx.addIssue({ code: "custom", message: "Every vector element must have a unique ID.", path: ["elements"] });
+  }
+
+  scene.elements.forEach((element, index) => {
+    const points = "points" in element ? element.points : [];
+    const coordinates: number[] = [];
+    if ("x" in element) coordinates.push(element.x);
+    if ("y" in element) coordinates.push(element.y);
+    if ("cx" in element) coordinates.push(element.cx);
+    if ("cy" in element) coordinates.push(element.cy);
+    if ("x1" in element) coordinates.push(element.x1);
+    if ("y1" in element) coordinates.push(element.y1);
+    if ("x2" in element) coordinates.push(element.x2);
+    if ("y2" in element) coordinates.push(element.y2);
+    coordinates.push(...points.flatMap((point) => [point.x, point.y]));
+    if (coordinates.some((coordinateValue, coordinateIndex) => coordinateValue < 0 || coordinateValue > (coordinateIndex % 2 === 0 ? scene.width : scene.height))) {
+      ctx.addIssue({ code: "custom", message: "Vector element coordinates must remain within the canvas.", path: ["elements", index] });
+    }
+    if ("width" in element && "x" in element && element.x + element.width > scene.width) {
+      ctx.addIssue({ code: "custom", message: "Rectangle exceeds the diagram canvas width.", path: ["elements", index, "width"] });
+    }
+    if ("height" in element && "y" in element && element.y + element.height > scene.height) {
+      ctx.addIssue({ code: "custom", message: "Rectangle exceeds the diagram canvas height.", path: ["elements", index, "height"] });
+    }
+  });
+});
+
 export const ModiDiagramSchema = z.union([
   graphSchema,
   circuitSchema,
   cellSchema,
   flowchartSchema,
   particleModelSchema,
+  vectorSceneSchema,
 ]);
 
 export type ModiDiagramSpec = z.infer<typeof ModiDiagramSchema>;
+export type ModiVectorSceneSpec = z.infer<typeof vectorSceneSchema>;
+export type ModiVectorElement = z.infer<typeof vectorElements>;
 
 export function parseModiDiagram(input: string):
   | { success: true; data: ModiDiagramSpec }
   | { success: false; error: string } {
-  if (input.length > 12_000) return { success: false, error: "Diagram specification is too large." };
+  if (input.length > 18_000) return { success: false, error: "Diagram specification is too large." };
   try {
     const raw: unknown = JSON.parse(input);
     const parsed = ModiDiagramSchema.safeParse(raw);
