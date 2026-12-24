@@ -109,6 +109,9 @@ Supported vector elements:
 - text: x, y, plain text, fontSize, anchor, weight and optional rotation.
 - path: a restricted SVG path using only M/m, L/l, H/h, V/v, C/c, Q/q and Z/z commands.
 - connector: an ordered list of points, optional arrowStart/arrowEnd and optional label.
+- symbol: a reusable, labelled subject-aware symbol with x, y, width, height and optional rotation.
+
+The current symbol catalogue includes electrical cell, battery, lamp, resistor, open/closed switch, ammeter, voltmeter, motor and capacitor; convex/concave lenses and plane mirror; beaker, test tube, conical flask, measuring cylinder, thermometer, funnel and Bunsen burner; atom and DNA; AND/OR/NOT logic gates; and computer, router, server, database and cloud icons. Symbols are schematic visual components, not substitutes for a detailed technical drawing when the exact physical construction or official symbol standard matters.
 
 Optional paint fields supported on drawing elements:
 - stroke and fill: hexadecimal colour (#RGB or #RRGGBB) or none.
