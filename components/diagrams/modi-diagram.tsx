@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import type { ModiDiagramSpec } from "@/lib/diagrams/schema";
+import type { ModiDiagramSpec, ModiVectorElement, ModiVectorSceneSpec } from "@/lib/diagrams/schema";
 
 const palette = ["#8db8f2", "#54c5a4", "#edb86b", "#c19af0"];
 const numberLabel = (value: number) => Number.isInteger(value) ? String(value) : String(Number(value.toFixed(2)));
@@ -299,6 +299,112 @@ function ParticleModelDiagram({ spec }: { spec: Extract<ModiDiagramSpec, { type:
   );
 }
 
+
+function vectorPaint(element: ModiVectorElement) {
+  return {
+    stroke: element.stroke ?? "#9bbde8",
+    fill: element.fill ?? "none",
+    strokeWidth: element.strokeWidth ?? 2.5,
+    opacity: element.opacity ?? 1,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+  };
+}
+
+function VectorElement({ element, markerId }: { element: ModiVectorElement; markerId: string }) {
+  const paint = vectorPaint(element);
+  switch (element.type) {
+    case "rect":
+      return <rect x={element.x} y={element.y} width={element.width} height={element.height} rx={element.radius ?? 0} {...paint} />;
+    case "circle":
+      return <circle cx={element.cx} cy={element.cy} r={element.radius} {...paint} />;
+    case "ellipse":
+      return <ellipse cx={element.cx} cy={element.cy} rx={element.rx} ry={element.ry} {...paint} />;
+    case "line":
+      return (
+        <line
+          x1={element.x1} y1={element.y1} x2={element.x2} y2={element.y2}
+          {...paint}
+          markerStart={element.arrowStart ? `url(#${markerId})` : undefined}
+          markerEnd={element.arrowEnd ? `url(#${markerId})` : undefined}
+        />
+      );
+    case "polyline":
+      return (
+        <polyline
+          points={element.points.map((point) => `${point.x},${point.y}`).join(" ")}
+          fill="none"
+          {...paint}
+          markerEnd={element.arrowEnd ? `url(#${markerId})` : undefined}
+        />
+      );
+    case "polygon":
+      return <polygon points={element.points.map((point) => `${point.x},${point.y}`).join(" ")} {...paint} />;
+    case "text":
+      return (
+        <text
+          x={element.x} y={element.y}
+          fontSize={element.fontSize}
+          fontWeight={element.weight}
+          textAnchor={element.anchor}
+          fill={element.fill ?? element.stroke ?? "#dce8f7"}
+          opacity={element.opacity ?? 1}
+          transform={element.rotation ? `rotate(${element.rotation} ${element.x} ${element.y})` : undefined}
+        >
+          {element.text}
+        </text>
+      );
+    case "path":
+      return <path d={element.d} {...paint} />;
+    case "connector": {
+      const points = element.points.map((point) => `${point.x},${point.y}`).join(" ");
+      const middle = element.points[Math.floor(element.points.length / 2)];
+      return (
+        <g>
+          <polyline
+            points={points}
+            fill="none"
+            {...paint}
+            markerStart={element.arrowStart ? `url(#${markerId})` : undefined}
+            markerEnd={element.arrowEnd ? `url(#${markerId})` : undefined}
+          />
+          {element.label ? (
+            <text x={middle.x + 8} y={middle.y - 8} className="diagram-small-label">
+              {element.label}
+            </text>
+          ) : null}
+        </g>
+      );
+    }
+  }
+}
+
+function VectorSceneDiagram({ spec }: { spec: ModiVectorSceneSpec }) {
+  const markerId = `modi-vector-arrow-${useId().replace(/:/g, "")}`;
+  return (
+    <DiagramShell spec={spec}>
+      <svg
+        className="modi-diagram-svg"
+        viewBox={`0 0 ${spec.width} ${spec.height}`}
+        role="img"
+        aria-label={spec.altText}
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <marker id={markerId} markerWidth="8" markerHeight="8" refX="6" refY="3.5" orient="auto-start-reverse" markerUnits="strokeWidth">
+            <path d="M 0 0 L 7 3.5 L 0 7 z" fill="#9bbde8" />
+          </marker>
+        </defs>
+        {spec.elements.map((element) => (
+          <g key={element.id}>
+            <VectorElement element={element} markerId={markerId} />
+          </g>
+        ))}
+      </svg>
+    </DiagramShell>
+  );
+}
+
 export function ModiDiagram({ spec }: { spec: ModiDiagramSpec }) {
   switch (spec.type) {
     case "graph": return <GraphDiagram spec={spec} />;
@@ -306,6 +412,7 @@ export function ModiDiagram({ spec }: { spec: ModiDiagramSpec }) {
     case "cell": return <CellDiagram spec={spec} />;
     case "flowchart": return <FlowchartDiagram spec={spec} />;
     case "particle-model": return <ParticleModelDiagram spec={spec} />;
+    case "vector": return <VectorSceneDiagram spec={spec} />;
     default: return null;
   }
 }
