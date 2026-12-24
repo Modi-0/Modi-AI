@@ -62,9 +62,9 @@ export default function SettingsPage() {
 
   useEffect(() => {
     let active = true;
+    // load performs asynchronous network I/O before applying the returned settings.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load().catch((cause) => {
-      // Report the failed asynchronous request only while this page remains mounted.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (active) setError(cause instanceof Error ? cause.message : "Your settings could not be loaded.");
     });
     return () => { active = false; };
