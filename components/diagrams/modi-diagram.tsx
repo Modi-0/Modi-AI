@@ -364,8 +364,8 @@ function VectorElement({ element, markers }: { element: ModiVectorElement; marke
         <g>
           <polyline
             points={points}
-            fill="none"
             {...paint}
+            fill="none"
             markerStart={element.arrowStart ? `url(#${markerId})` : undefined}
             markerEnd={element.arrowEnd ? `url(#${markerId})` : undefined}
           />
