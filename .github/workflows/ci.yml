@@ -29,6 +29,9 @@ jobs:
       APPWRITE_THREADS_TABLE_ID: threads
       APPWRITE_MESSAGES_TABLE_ID: messages
       APPWRITE_QUEUE_TABLE_ID: queue_state
+      APPWRITE_ASSESSMENTS_TABLE_ID: assessment_papers
+      APPWRITE_ASSESSMENT_SCHEMES_TABLE_ID: assessment_schemes
+      APPWRITE_ATTEMPTS_TABLE_ID: assessment_attempts
       GEMINI_API_KEYS: ""
       GROQ_API_KEY: ""
       OPENROUTER_API_KEY: ""

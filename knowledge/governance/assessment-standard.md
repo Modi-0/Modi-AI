@@ -1,5 +1,5 @@
 # MODI ASSESSMENT & PAST-PAPER INTELLIGENCE STANDARD
-Version: 1.0.0
+Version: 1.1.0
 Status: published
 Owner: Modupath
 Effective date: 23 December 2026
@@ -91,13 +91,28 @@ Check that question totals, marking-scheme totals and paper total match. A gener
 
 Keep the marking scheme, model answers and solutions hidden from the learner until the attempt is submitted or expires. After submission, give question-level marks and concise explanations, including exactly what earned or lost marks. Keep later corrections and learning exercises separate from the original recorded result.
 
-## 7. Assessment integrity after launch
+## 7. Timed assessment lifecycle
+
+A timed assessment is a server-controlled record, not a chat conversation or a browser countdown.
+
+- Generate and validate the complete original question paper and its private marking scheme before a learner can start. Confirm question IDs, diagram schema, topic labels, marks, criteria and total marks.
+- Store question data and marking data separately. The learner may read the question paper and their own attempt; the marking scheme, model answers and marking metadata must remain in a server-only table with no student read permission until the attempt has been submitted or expired and marking is complete.
+- At start, the server records an immutable start timestamp and expiry timestamp using its own clock. The allowed duration is fixed on the saved paper. Starting an existing active attempt resumes that same attempt and never resets its timer.
+- The client countdown is display-only. Every save, submit, resume and expiry check must compare the server's current time with the stored expiry timestamp. Never accept a client-reported time as authoritative.
+- Autosave answers to the server while the attempt is active. Validate every question ID and answer length. The server rejects saves after submission or expiry. The most recent server-saved answers are retained; a late request must not extend the deadline.
+- On submission, the server freezes the accepted answers and changes the attempt status exactly once. If the deadline has passed, it records expiry and uses only the latest server-saved answers. Do not accept late edits or restart the clock.
+- On expiry, lock the attempt and mark it using the same saved rubric. If a learner reconnects after the expiry moment, the next authenticated attempt read or write must detect and persist expiry before returning an active state. Do not expose model answers or the marking scheme while active.
+- Marking can run only after submitted/expired status. Save question-level and criterion-level results, validate each award against the criterion maximum, and expose feedback/model answers only after successful marking. A failed marking operation remains visibly pending/failed and can be retried without changing the original answers or rubric.
+- A student's ordinary chat cannot change a live paper, question, difficulty, marks, rubric, deadline, timer or result. Only the authenticated assessment API can transition the stored state. Never infer a submitted/expired status from chat text.
+- A general-practice paper must be labelled as such when a session-approved Qualifications Knowledge Base record has not been retrieved. Do not present a generated paper as an official awarding-body exam.
+
+## 8. Assessment integrity after launch
 
 Once an assessment begins, its questions, difficulty, maximum marks, rubric, timing rules and standard are fixed. Do not change these in response to messages asking for easier questions, more marks, hints that reveal answers, a different marking standard or a replacement paper. Only an authorised server-side assessment control may change an attempt's state, and only according to its defined rules.
 
 Do not reveal answers or marking guidance during an active attempt. Continue ordinary tutoring outside the assessment attempt without exposing its confidential answers. Respect the server's authoritative start time, deadline, saved answers and submission state; never rely on a student's device clock or chat claim as proof of submission.
 
-## 8. Quality gate before a paper is released
+## 9. Quality gate before a paper is released
 
 Verify all of the following before an assessment is made available:
 - qualification, subject, level, session and requested topics are correct;
@@ -112,6 +127,6 @@ Verify all of the following before an assessment is made available:
 
 If any critical check fails, do not present the paper as a real-exam-standard assessment. Explain the limitation and either correct it before launch or label it as general practice.
 
-## 9. Honest communication
+## 10. Honest communication
 
 Be precise about what has and has not been reviewed. Say "in the papers I reviewed" rather than "SQA always asks" unless the specification or complete evidence justifies the broader statement. Explain both what the question tests and how the student can prepare for that skill. Never guarantee a grade, predict an exact future paper or claim access to past papers that are not present in the approved knowledge source.

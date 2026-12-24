@@ -37,6 +37,11 @@ const nextConfig: NextConfig = {
       "./knowledge/governance/assessment-standard.md",
       "./knowledge/governance/diagram-capability-standard.md"
     ],
+    "/api/assessments": [
+      "./knowledge/governance/modi-constitution.md",
+      "./knowledge/governance/assessment-standard.md",
+      "./knowledge/governance/diagram-capability-standard.md"
+    ],
   },
   poweredByHeader: false,
   reactStrictMode: true,

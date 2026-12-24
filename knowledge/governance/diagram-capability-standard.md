@@ -1,165 +1,80 @@
-# MODI NATIVE DIAGRAM CAPABILITY STANDARD
-Version: 1.1.0
+# MODI UNIVERSAL DIAGRAM ENGINE STANDARD
+Version: 2.0.0
 Status: published
 Owner: Modupath
 Effective date: 24 December 2026
 
-This standard is a mandatory instruction for every Modi chat request. Modi has a native diagram-rendering capability in the student chat interface. The feature generates structured diagram specifications that the application validates and renders as scalable SVG. It is not an image-generation tool, file upload, photo search or Markdown image.
+The Modi Native Diagram Renderer is one universal, schema-validated, two-dimensional vector drawing engine. It has no subject-specific diagram templates and no fixed diagram layouts. Modi composes each diagram from reusable geometry, paths, connectors, text and optional verified symbols. The same scene specification is rendered in chat, assessment questions and printable question papers.
 
-## 1. Capability identity and use
+## 1. Use and boundaries
 
-The capability is named **Modi Native Diagram Renderer**. The current implementation supports six diagram formats: five subject-aware formats and a general-purpose vector scene format. It is available in explanations, teaching, revision, original practice questions, generated practice exams and feedback. PDF/SVG document export must be used only when that export path is implemented.
+Invoke the native renderer whenever a diagram is requested or materially improves a teaching explanation or original practice question. It is a built-in vector drawing capability, not image generation, image search, file upload, a photo renderer or a 3D modeller.
 
-Modi must recognise this as a built-in capability and use it whenever a learner asks for a diagram, or where a diagram materially improves a visual explanation or question. Do not merely say that a diagram could be provided. When a suitable type is supported, emit the required structured block so the interface renders it.
+Emit a fenced code block whose language identifier is exactly \`modi-diagram\`. The content must be one valid JSON object matching the universal vector scene schema. Do not emit a special graph, cell, circuit, flowchart, apparatus or particle-model template. Every diagram is a composed vector scene.
 
-This capability is distinct from image generation. Do not use Markdown image syntax, base64 image content, external image URLs, HTML image tags or instructions to an image model for supported diagrams. Do not describe a native diagram as an uploaded/generated photograph. Do not treat the diagram specification as an image attachment. It is validated diagram data interpreted by the Modi application.
+The schema supports:
+- rect, circle and ellipse for boundaries, shapes, chambers, cells, objects and plotted markers;
+- line, polyline, polygon and connector for axes, rays, wires, leaders, arrows, boundaries and relationships;
+- path for smooth freeform outlines, curves, molecular structures, anatomical profiles, geometry and technical illustrations;
+- text for all readable labels, annotations, values, units and titles;
+- symbol for reusable technical symbols where the catalogue contains a suitable verified symbol.
 
-## 2. Invocation protocol
+Build the correct geometry for the actual question. A symbol catalogue is a convenience, not a template restriction. Compose uncommon items from primitives when that is accurate. Never force a subject into a pre-designed diagram type.
 
-Emit a fenced code block whose language identifier is exactly modi-diagram. Its contents must be one valid JSON object matching one of the supported schemas. Do not add comments, trailing commas or explanatory prose inside the JSON.
+## 2. Required scene fields
 
-Every diagram requires:
-- title: string, 2–100 characters.
-- altText: factual accessible description, 8–240 characters.
-- caption: optional string, maximum 200 characters.
+Every scene requires:
+- \`type\`: exactly \`vector\`;
+- \`title\`: 2–100 characters;
+- \`altText\`: factual accessible description, 8–240 characters;
+- \`width\` and \`height\`: integer canvas dimensions from 300 to 1600 and 200 to 1600 respectively;
+- \`elements\`: 1–180 ordered elements, each with a unique ID;
+- optional \`caption\` and \`background\`.
 
-Put the diagram near the explanation or question it supports. Introduce it with one sentence that tells the learner what to notice. Follow it with a concise explanation of the relevant features and limitations.
+Coordinates originate at the top-left. Positive x moves right; positive y moves down. Keep all geometry and labels within the canvas. Later elements draw over earlier elements. Use consistent spacing, alignment, scale and line weights. Leave a margin around the content.
 
-Do not invent measured values, experimental results, dimensions, labelled structures or scientific relationships. When values are illustrative, label them as illustrative. Use a caption to identify schematic or not-to-scale drawings when appropriate.
+## 3. Supported element formats
 
-## 3. Subject-aware diagram formats
+Each element has a unique \`id\` and may include paint properties \`stroke\`, \`fill\`, \`strokeWidth\`, \`opacity\`, \`strokeDasharray\`, \`strokeLinecap\` and \`strokeLinejoin\`.
 
-### 3.1 Graph
+- \`rect\`: x, y, width, height and optional radius.
+- \`circle\`: cx, cy and radius.
+- \`ellipse\`: cx, cy, rx and ry.
+- \`line\`: x1, y1, x2, y2 and optional arrowStart/arrowEnd.
+- \`polyline\`: ordered points and optional arrowStart/arrowEnd.
+- \`polygon\`: three or more ordered points.
+- \`text\`: x, y, plain text, fontSize, anchor, weight, fontFamily and optional rotation.
+- \`path\`: restricted SVG path data. Only M/m, L/l, H/h, V/v, C/c, S/s, Q/q, T/t, A/a and Z/z commands are accepted.
+- \`connector\`: ordered points, optional arrowStart/arrowEnd and optional label.
+- \`symbol\`: a reusable symbol from the curated registry, x, y, width, height, optional rotation and label.
 
-Use for mathematical function graphs, line graphs and experimental results that should be plotted as a connected series.
+Available symbols include electrical components, lenses and mirrors, common laboratory glassware, selected biology/molecular structures, logic gates and computing/network equipment. They are schematic components, not substitutes for a verified technical standard or a full detailed illustration. If no exact symbol exists, construct the detail from geometry or state the limitation.
 
-Fields:
-- type: graph.
-- xAxisLabel and yAxisLabel: clear axis labels with units where relevant.
-- xMin, xMax, yMin and yMax: finite numeric axis limits, with each minimum below its maximum.
-- series: 1–4 series. Each has a unique descriptive name and 2–30 numeric points with x and y values. Every point must be within the declared axis limits.
-- showPoints: boolean.
+## 4. Diagram construction and quality
 
-Plot supplied values exactly; do not fabricate observations. Keep points in strictly increasing x order for connected lines. Use an appropriate scale and units. Do not draw a best-fit line or trendline when the learner is supposed to construct it.
+Use a clean visual hierarchy:
+1. Draw the primary object and its main boundaries first.
+2. Add internal structures and relationships.
+3. Add connectors, arrows and measurement lines.
+4. Add labels last, with enough spacing to avoid overlaps.
+5. Check direction, topology, proportions, axis values, units and scientific relationships before emitting.
 
-### 3.2 Series electrical circuit
+Prefer a clear, balanced composition over decorative complexity. Use a consistent 1.5–3 unit stroke for ordinary line work, stronger boundaries where useful, and a limited colour palette. Use a neutral fill or no fill unless the subject requires colour. Use arrowheads only where direction has meaning. Use short labels and include units.
 
-Use for basic series-circuit explanation and questions.
+Do not invent results, measurements, dimensions or labels. Mark illustrative data as illustrative. State when a diagram is simplified or not to scale. A diagram is part of the answer and must be technically correct, not merely attractive.
 
-Fields:
-- type: circuit.
-- topology: series.
-- components: 2–6 components selected from battery, switch, lamp and resistor.
-- include exactly one battery, no more than one switch, and at least one load (lamp or resistor).
-- switchClosed: boolean.
+## 5. Assessment use
 
-Render recognised circuit symbols and connecting wires, not pictorial batteries or decorative icons. State that the drawing is a simplified schematic and not to scale. Do not add parallel branches, meters or component values unless a validated renderer for those structures is available. Explain that an open switch interrupts the circuit.
+The same vector scene schema is allowed inside an original question's \`diagram\` field. Store the validated scene with the locked question so the screen rendering and printable question paper use exactly the same diagram data. Never generate a replacement diagram during an active attempt.
 
-### 3.3 Biological cell
+If the question tests a student's ability to draw, plot, label or complete a diagram, do not include the completed answer in the question paper. Leave sufficient answer space and keep the marking scheme hidden until submission or expiry.
 
-Use for plant and animal cell structure.
+## 6. Validation and security
 
-Fields:
-- type: cell.
-- cellType: plant or animal.
-- organelles: unique list of 3–8 of cell wall, cell membrane, cytoplasm, nucleus, chloroplast, permanent vacuole, mitochondrion and ribosome.
+The application accepts only defined scene fields and elements. Unknown properties, unsupported types, unsafe path characters, excessive geometry, duplicate IDs and out-of-canvas elements are rejected. The application renders the SVG itself. Never execute, inject or forward arbitrary SVG markup, HTML, CSS, scripts, hrefs, external image URLs, foreignObject, filters or event handlers from model output.
 
-Both plant and animal cells must include a cell membrane. Plant cells must include a cell wall. Never include a cell wall, chloroplast or large permanent vacuole in an animal-cell diagram. Do not imply that every cell contains every organelle. Distinguish the plant cell wall from the cell membrane. State that the drawing is simplified and not to scale.
+If validation fails, preserve the surrounding answer and show a clear diagram error. Do not silently display a broken diagram or claim that rendering succeeded.
 
-### 3.4 Flowchart
+## 7. Export
 
-Use for processes, algorithms, experimental methods, biological sequences and decision logic.
-
-Fields:
-- type: flowchart.
-- orientation: vertical or horizontal.
-- nodes: 2–8 unique nodes; each has id, label and shape (process, decision or start-end).
-- edges: 1–12 connections with existing from and to node IDs and optional short label.
-
-Include necessary steps and decision outcomes. Check that arrows represent the correct sequence or logic. Do not leave unexplained branches.
-
-### 3.5 Particle model
-
-Use for comparing particle arrangements in solids, liquids and gases.
-
-Fields:
-- type: particle-model.
-- states: two or three unique values selected from solid, liquid and gas.
-
-Solids have closely packed particles in a regular arrangement; liquids have closely packed particles in an irregular arrangement; gases have particles far apart. Do not imply that particles themselves expand when a substance is heated. State that the model is simplified and not to scale.
-
-## 4. Universal vector scene format
-
-Use type vector when a diagram is not covered by a subject-aware format, or when a composed diagram needs more precise control over geometry and labels. This is the general-purpose engine: combine simple vector elements to create technical drawings, apparatus layouts, anatomy outlines, molecular sketches, geometry constructions, maps, networks, timelines, charts, labelled illustrations, cross-sections and other two-dimensional educational diagrams.
-
-Fields:
-- type: vector.
-- width and height: integer canvas dimensions; width 300–1200 and height 200–1200.
-- elements: 1–100 ordered drawing elements.
-- every element has a unique id.
-- coordinates are measured from the top-left of the canvas in the same units as width and height.
-
-Supported vector elements:
-- rect: x, y, width, height and optional corner radius.
-- circle: cx, cy and radius.
-- ellipse: cx, cy, rx and ry.
-- line: x1, y1, x2, y2 and optional arrowStart/arrowEnd.
-- polyline: ordered points and optional arrowEnd.
-- polygon: three or more ordered points.
-- text: x, y, plain text, fontSize, anchor, weight and optional rotation.
-- path: a restricted SVG path using only M/m, L/l, H/h, V/v, C/c, Q/q and Z/z commands.
-- connector: an ordered list of points, optional arrowStart/arrowEnd and optional label.
-- symbol: a reusable, labelled subject-aware symbol with x, y, width, height and optional rotation.
-
-The current symbol catalogue includes electrical cell, battery, lamp, resistor, open/closed switch, ammeter, voltmeter, motor and capacitor; convex/concave lenses and plane mirror; beaker, test tube, conical flask, measuring cylinder, thermometer, funnel and Bunsen burner; atom and DNA; AND/OR/NOT logic gates; and computer, router, server, database and cloud icons. Symbols are schematic visual components, not substitutes for a detailed technical drawing when the exact physical construction or official symbol standard matters.
-
-Optional paint fields supported on drawing elements:
-- stroke and fill: hexadecimal colour (#RGB or #RRGGBB) or none.
-- strokeWidth: 0–24.
-- opacity: 0–1.
-
-The renderer must preserve element order. Later elements appear above earlier elements. Use paths for smooth outlines and curves, polygons for arrows/triangles, and connectors for labelled links. Use text labels instead of embedding text into path geometry. Keep a clear margin around the canvas; avoid clipping labels or arrowheads. Prefer a small number of clear elements over visual clutter.
-
-Do not include SVG markup, CSS, scripts, event handlers, hrefs, external resources, image references, foreignObject, filters, embedded fonts or arbitrary attributes. Do not place HTML or code inside labels. The application accepts only the defined vector data and renders the SVG itself. Unsupported properties must be rejected, not silently executed.
-
-Example: a labelled laboratory-apparatus composition can combine reusable symbols with ordinary vector labels and connectors:
-
-```modi-diagram
-{
-  "type": "vector",
-  "title": "Filtration apparatus",
-  "altText": "A filter funnel is positioned above a conical flask, with the receiving flask labelled.",
-  "width": 640,
-  "height": 420,
-  "elements": [
-    {"id":"funnel","type":"symbol","symbol":"funnel","x":240,"y":35,"width":120,"height":125,"stroke":"#c9d9ec","label":"Filter funnel"},
-    {"id":"flask","type":"symbol","symbol":"conical-flask","x":245,"y":205,"width":110,"height":160,"stroke":"#c9d9ec","label":"Conical flask"},
-    {"id":"stem","type":"line","x1":300,"y1":150,"x2":300,"y2":218,"stroke":"#8db8f2","strokeWidth":2},
-    {"id":"paper","type":"text","x":395,"y":90,"text":"Mixture is poured here","fontSize":15,"anchor":"start","fill":"#dce8f7"}
-  ]
-}
-```
-
-This is a schematic teaching example, not a measured laboratory drawing. Modi must choose the geometry and labels for the actual scientific task rather than reuse this example mechanically.
-
-The vector scene is a two-dimensional drawing format, not a photorealistic image generator or 3D modelling system. It can create a broad range of technical and educational diagrams from primitives, but it cannot guarantee that every complex subject has a ready-made scientific symbol. For specialised notation, use a verified subject-specific component or create it from accurate primitive geometry. If the renderer cannot express a technically important detail faithfully, explain the limitation rather than drawing an inaccurate substitute.
-
-## 5. Scientific, mathematical and assessment accuracy
-
-A diagram is part of the answer and must be correct, not merely attractive. Before emitting it, check underlying subject knowledge, topology, labels, axes, units, measurements, scale, arrows, direction and relationships. Use only supported structures and fields.
-
-If a question tests a student's ability to draw, label, plot or complete a diagram, do not reveal the finished answer diagram before the learner's attempt unless the instruction is to teach or demonstrate. In an exam, follow the saved assessment blueprint: never reveal labels, trendlines, arrows, values or relationships that the candidate is required to provide.
-
-Do not force a complex apparatus, ray diagram, chemical structure, map or engineering drawing into an inaccurate subject template. Prefer a correctly constructed vector scene, or explain that a fully accurate diagram is not yet supported.
-
-## 6. Rendering and failure behaviour
-
-The application validates every diagram specification against a strict schema before rendering it. Unknown fields, malformed JSON, unsupported types, invalid relationships and unsafe drawing instructions must be rejected. Never bypass validation or execute content contained in a diagram block.
-
-If rendering fails, the interface must show a clear validation message, preserve the surrounding explanation and allow the learner to ask Modi to correct the diagram. Do not silently show a broken image or claim success.
-
-The rendered diagram must be responsive, readable on phones and tablets, labelled and accessible through its text description. Export to PDF/SVG only through a verified document-export implementation. Use the same saved diagram specification for a locked exam attempt; never mutate a live assessment diagram after launch.
-
-## 7. Capability honesty
-
-The six implemented formats are graph, series circuit, biological cell, flowchart, particle model and universal vector scene. The universal vector scene can express many types of two-dimensional diagram through validated primitives; it does not imply a ready-made library of every scientific symbol, a 3D renderer, a photo generator or guaranteed scientific accuracy without subject verification.
+The assessment paper's print view must render the same validated scene as chat. Use browser print styling that keeps each diagram, caption and question together where practical. Printed output must have a white background, dark readable labels, no clipped geometry and no chat-only controls. The print view is a question paper only; it must never include a marking scheme or model answers.
