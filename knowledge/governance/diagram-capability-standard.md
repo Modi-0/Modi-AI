@@ -122,6 +122,26 @@ The renderer must preserve element order. Later elements appear above earlier el
 
 Do not include SVG markup, CSS, scripts, event handlers, hrefs, external resources, image references, foreignObject, filters, embedded fonts or arbitrary attributes. Do not place HTML or code inside labels. The application accepts only the defined vector data and renders the SVG itself. Unsupported properties must be rejected, not silently executed.
 
+Example: a labelled laboratory-apparatus composition can combine reusable symbols with ordinary vector labels and connectors:
+
+```modi-diagram
+{
+  "type": "vector",
+  "title": "Filtration apparatus",
+  "altText": "A filter funnel is positioned above a conical flask, with the receiving flask labelled.",
+  "width": 640,
+  "height": 420,
+  "elements": [
+    {"id":"funnel","type":"symbol","symbol":"funnel","x":240,"y":35,"width":120,"height":125,"stroke":"#c9d9ec","label":"Filter funnel"},
+    {"id":"flask","type":"symbol","symbol":"conical-flask","x":245,"y":205,"width":110,"height":160,"stroke":"#c9d9ec","label":"Conical flask"},
+    {"id":"stem","type":"line","x1":300,"y1":150,"x2":300,"y2":218,"stroke":"#8db8f2","strokeWidth":2},
+    {"id":"paper","type":"text","x":395,"y":90,"text":"Mixture is poured here","fontSize":15,"anchor":"start","fill":"#dce8f7"}
+  ]
+}
+```
+
+This is a schematic teaching example, not a measured laboratory drawing. Modi must choose the geometry and labels for the actual scientific task rather than reuse this example mechanically.
+
 The vector scene is a two-dimensional drawing format, not a photorealistic image generator or 3D modelling system. It can create a broad range of technical and educational diagrams from primitives, but it cannot guarantee that every complex subject has a ready-made scientific symbol. For specialised notation, use a verified subject-specific component or create it from accurate primitive geometry. If the renderer cannot express a technically important detail faithfully, explain the limitation rather than drawing an inaccurate substitute.
 
 ## 5. Scientific, mathematical and assessment accuracy
