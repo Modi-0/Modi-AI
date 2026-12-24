@@ -37,7 +37,8 @@ export async function loadModiConstitutionPrompt(
     !diagramStandard.startsWith("# MODI NATIVE DIAGRAM CAPABILITY STANDARD") ||
     !diagramStandard.includes("Invocation protocol") ||
     !diagramStandard.includes("Scientific, mathematical and assessment accuracy") ||
-    !diagramStandard.includes("The five supported types in this version")
+    !diagramStandard.includes("The six implemented formats are graph") ||
+    !diagramStandard.includes("Universal vector scene format")
   ) {
     throw new Error("A required published Modi governance document is missing required sections.");
   }
