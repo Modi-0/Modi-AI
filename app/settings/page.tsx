@@ -63,6 +63,8 @@ export default function SettingsPage() {
   useEffect(() => {
     let active = true;
     void load().catch((cause) => {
+      // Report the failed asynchronous request only while this page remains mounted.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (active) setError(cause instanceof Error ? cause.message : "Your settings could not be loaded.");
     });
     return () => { active = false; };
@@ -228,10 +230,9 @@ export default function SettingsPage() {
           <div className="modi-settings-panel-title"><span><Link2 size={17} /></span><div><h2>Connected sign-in methods</h2><p>Link providers while you are signed in to preserve this exact Modi account and its study history.</p></div></div>
           <div className="modi-link-buttons">
             <button type="button" className="modi-outline-button" onClick={() => linkProvider(OAuthProvider.Google, "google")}><span className="provider-google-dot">G</span> Link Google</button>
-            <button type="button" className="modi-outline-button" onClick={() => linkProvider(OAuthProvider.Microsoft, "microsoft")}><span className="provider-microsoft-dot" /> Link Microsoft / school account</button>
             {APPLE_AUTH_ENABLED && <button type="button" className="modi-outline-button" onClick={() => linkProvider(OAuthProvider.Apple, "apple")}>Link Apple</button>}
           </div>
-          <p className="modi-settings-hint">Appwrite may auto-match verified provider email addresses. Microsoft reports its account principal name as unverified, so link it from this signed-in Settings page rather than trying to merge accounts by email.</p>
+          <p className="modi-settings-hint">Use Google to connect an additional sign-in method to this existing Modi account. Email and password sign-in remains available separately.</p>
         </section>
 
         <section className="modi-settings-panel">
