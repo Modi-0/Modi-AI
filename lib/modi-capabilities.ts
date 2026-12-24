@@ -3,6 +3,7 @@
  * A listed capability is not executable until a matching authenticated handler is wired.
  */
 export const MODI_CAPABILITIES = [
+  { name: "render_native_diagram", purpose: "Render an assistant-authored, schema-validated modi-diagram block as a responsive SVG diagram in chat.", status: "implemented-in-student-chat", access: "assistant-response-only" },
   { name: "get_student_learning_graph", purpose: "Retrieve verified subject and topic performance for the authenticated student.", status: "planned", access: "current-student-only" },
   { name: "get_approved_course_specification", purpose: "Retrieve an approved, session-valid course specification.", status: "planned", access: "published-knowledge-base" },
   { name: "create_practice_exam", purpose: "Generate and save a paper and private marking scheme, then create an attempt.", status: "planned", access: "current-student-only" },
