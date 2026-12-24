@@ -8,15 +8,16 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { getAppwriteAccount } from "@/lib/appwrite-client";
 import { authenticatedFetch } from "@/lib/client-api";
+import { OnboardingModal } from "@/components/OnboardingModal";
 import { ModiDiagram } from "@/components/diagrams/modi-diagram";
 import { DiagramRenderer } from "@/components/DiagramRenderer";
 import { parseModiDiagram } from "@/lib/diagrams/schema";
 import {
-  BookOpen, CircleHelp, GraduationCap, LogOut, Menu, MessageSquare, Plus, Send, Sparkles, SquarePen, Trash2, X, Zap
+  BookOpen, CircleHelp, GraduationCap, LogOut, Menu, MessageSquare, Plus, Send, Settings, Sparkles, SquarePen, Trash2, X, Zap
 } from "lucide-react";
 
-type StudyStage = "National 4" | "National 5" | "Higher" | "Advanced Higher" | "College NC" | "College HNC" | "College HND" | "University Undergraduate" | "University Postgraduate";
-type Profile = { $id: string; userId: string; fullName: string; stage: StudyStage; institution?: string; targetGoal?: string };
+type StudyStage = "BGE" | "National 4" | "National 5" | "Higher" | "Advanced Higher" | "College NC" | "College HNC" | "College HND" | "University Undergraduate" | "University Postgraduate";
+type Profile = { $id: string; userId: string; fullName: string; stage: StudyStage; yearGroup?: string; institution?: string; targetGoal?: string };
 type Subject = { $id: string; userId: string; name: string; qualification: StudyStage; createdAt: string };
 type Thread = { $id: string; userId: string; subjectId: string; title: string; createdAt: string; updatedAt: string };
 type ChatMessage = { $id: string; role: "user" | "assistant"; content: string; provider?: string; liveState?: "queued" | "thinking" | "generating"; position?: number };
@@ -24,7 +25,7 @@ type Bootstrap = { user: { id: string; name: string; email: string }; profile: P
 
 const MAX_ACTIVE_PER_STUDENT = 1;
 
-const stages: StudyStage[] = ["National 4", "National 5", "Higher", "Advanced Higher", "College NC", "College HNC", "College HND", "University Undergraduate", "University Postgraduate"];
+const stages: StudyStage[] = ["BGE", "National 4", "National 5", "Higher", "Advanced Higher", "College NC", "College HNC", "College HND", "University Undergraduate", "University Postgraduate"];
 const quickPrompts = [
   { label: "Break this down step-by-step", prompt: "Break this down step by step, starting with the foundations." },
   { label: "Explain using SQA command words", prompt: "Explain how to answer this using the relevant SQA command words and mark-aware structure." },
@@ -100,11 +101,6 @@ export default function ModiDashboard() {
   const [subjectStage, setSubjectStage] = useState<StudyStage>("National 5");
   const [subjectBusy, setSubjectBusy] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
-  const [onboardingBusy, setOnboardingBusy] = useState(false);
-  const [onboardingName, setOnboardingName] = useState("");
-  const [onboardingStage, setOnboardingStage] = useState<StudyStage>("National 5");
-  const [institution, setInstitution] = useState("");
-  const [targetGoal, setTargetGoal] = useState("");
   const [notice, setNotice] = useState("");
   const activeAbortRef = useRef<Map<string, AbortController>>(new Map());
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -116,16 +112,7 @@ export default function ModiDashboard() {
     if (!response.ok) throw new Error((await response.json()).error ?? "Unable to load your study space.");
     const data = await response.json() as Bootstrap;
     setBootstrap(data);
-    if (data.profile) {
-      setOnboardingName(data.profile.fullName);
-      setOnboardingStage(data.profile.stage);
-      setInstitution(data.profile.institution ?? "");
-      setTargetGoal(data.profile.targetGoal ?? "");
-      setShowOnboarding(false);
-    } else {
-      setOnboardingName(data.user.name ?? "");
-      setShowOnboarding(true);
-    }
+    setShowOnboarding(!data.profile);
     return data;
   }, []);
 
@@ -204,24 +191,6 @@ export default function ModiDashboard() {
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not add subject.");
     } finally { setSubjectBusy(false); }
-  }
-
-  async function completeOnboarding(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setOnboardingBusy(true);
-    try {
-      const response = await authenticatedFetch("/api/study", {
-        method: "POST",
-        body: JSON.stringify({ action: "onboard", fullName: onboardingName, stage: onboardingStage, institution, targetGoal })
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error ?? "Could not save your profile.");
-      setShowOnboarding(false);
-      const data = await refreshBootstrap();
-      if (data.subjects[0]) await createThread(data.subjects[0].$id);
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : "Could not save your profile.");
-    } finally { setOnboardingBusy(false); }
   }
 
   async function sendMessage(event?: FormEvent<HTMLFormElement>, contentOverride?: string) {
@@ -386,7 +355,7 @@ export default function ModiDashboard() {
             </div>;
           })}
         </nav>
-        <div className="sidebar-bottom"><div className="sidebar-promo"><div className="promo-icon"><Zap size={16} /></div><strong>Built around your goals</strong><span>Keep learning, one question at a time.</span></div><div className="user-row"><div className="avatar">{(bootstrap?.profile?.fullName ?? bootstrap?.user.name ?? "M").slice(0, 1).toUpperCase()}</div><div className="user-detail"><strong>{bootstrap?.profile?.fullName ?? bootstrap?.user.name}</strong><span>{bootstrap?.profile?.stage ?? "Learner"}</span></div><button className="icon-button" aria-label="Sign out" onClick={signOut}><LogOut size={16} /></button></div></div>
+        <div className="sidebar-bottom"><div className="sidebar-promo"><div className="promo-icon"><Zap size={16} /></div><strong>Built around your goals</strong><span>Keep learning, one question at a time.</span></div><div className="user-row"><div className="avatar">{(bootstrap?.profile?.fullName ?? bootstrap?.user.name ?? "M").slice(0, 1).toUpperCase()}</div><div className="user-detail"><strong>{bootstrap?.profile?.fullName ?? bootstrap?.user.name}</strong><span>{bootstrap?.profile?.yearGroup ?? bootstrap?.profile?.stage ?? "Learner"}</span></div><Link href="/settings" className="icon-button" aria-label="Open settings" title="Settings"><Settings size={16} /></Link><button className="icon-button" aria-label="Sign out" onClick={signOut}><LogOut size={16} /></button></div></div>
       </aside>
 
       <section className="chat-workspace">
@@ -401,9 +370,8 @@ export default function ModiDashboard() {
         <div className="composer-wrap"><div className="coach-head"><span><Sparkles size={14} /> SCOTTISH EXAM COACH</span><span className="coach-sub">Quick actions</span></div><div className="quick-actions">{quickPrompts.map((item) => <button key={item.label} onClick={() => item.label === "Create timed assessment" ? ((selectedThread?.subjectId ?? selectedSubjectId) ? router.push("/assessments/new?subjectId=" + encodeURIComponent(selectedThread?.subjectId ?? selectedSubjectId)) : setNotice("Select a subject before creating an assessment.")) : setInput((value) => value ? `${value}\n\n${item.prompt}` : item.prompt)}>{item.label}</button>)}</div><form className="composer" onSubmit={sendMessage}><textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={handleComposerKeyDown} placeholder={selectedThread ? "Ask Modi anything about your studies…" : "Choose a subject to begin…"} rows={2} maxLength={12_000} disabled={!selectedThreadId} /><div className="composer-foot"><span>Enter to send · Shift + Enter for a new line · {activeRequests}/{MAX_ACTIVE_PER_STUDENT} active question{MAX_ACTIVE_PER_STUDENT === 1 ? "" : "s"}</span><button className="send-button" type="submit" disabled={!input.trim() || !selectedThreadId || activeRequests >= MAX_ACTIVE_PER_STUDENT}><Send size={17} /><span>Send</span></button></div></form><p className="composer-disclaimer">Modi can make mistakes. Check important information against your course materials and official guidance.</p></div>
       </section>
 
-      {showOnboarding && <div className="modal-backdrop"><form className="onboarding-modal" onSubmit={completeOnboarding}><div className="modal-brand"><span className="brand-mark"><BookOpen size={17} /></span><span>modi<span className="brand-dot">.</span></span></div><span className="eyebrow">LET&apos;S SET UP YOUR STUDY SPACE</span><h2>First, tell Modi about your learning.</h2><p>We’ll use these details to set the right level and make your study space relevant.</p><label>Your name<input value={onboardingName} onChange={(e) => setOnboardingName(e.target.value)} required minLength={2} maxLength={120} /></label><label>Your study stage<select value={onboardingStage} onChange={(e) => setOnboardingStage(e.target.value as StudyStage)}>{stages.map((stage) => <option key={stage}>{stage}</option>)}</select></label><label>School, college or university <span className="optional-label">Optional</span><input value={institution} onChange={(e) => setInstitution(e.target.value)} placeholder="Institution name" maxLength={180} /></label><label>Your current goal <span className="optional-label">Optional</span><textarea value={targetGoal} onChange={(e) => setTargetGoal(e.target.value)} rows={2} placeholder="For example: build confidence in Higher Mathematics…" maxLength={500} /></label><button className="primary-button full-width" disabled={onboardingBusy}>{onboardingBusy ? "Saving your profile…" : "Create my study space"}<ArrowForwardIcon /></button><span className="modal-footnote">Your profile is private to your account.</span></form></div>}
+      {showOnboarding && <OnboardingModal initialName={bootstrap?.user.name ?? ""} onComplete={async () => { setShowOnboarding(false); const refreshed = await refreshBootstrap(); if (refreshed.subjects[0]) await createThread(refreshed.subjects[0].$id); }} />}
     </main>
   );
 }
 
-function ArrowForwardIcon() { return <span aria-hidden="true">→</span>; }

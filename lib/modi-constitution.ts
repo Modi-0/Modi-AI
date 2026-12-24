@@ -4,6 +4,7 @@ import { join } from "node:path";
 export interface ModiStudentProfileContext {
   fullName?: unknown;
   stage?: unknown;
+  yearGroup?: unknown;
   targetGoal?: unknown;
 }
 
@@ -58,6 +59,7 @@ export async function loadModiConstitutionPrompt(profile?: ModiStudentProfileCon
   const context = JSON.stringify({
     fullName: clean(profile?.fullName, 120),
     qualificationStage: clean(profile?.stage, 80),
+    yearGroup: clean(profile?.yearGroup, 8),
     targetGoal: clean(profile?.targetGoal, 500),
   }, null, 2).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
 

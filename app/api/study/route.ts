@@ -9,6 +9,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const stageSchema = z.enum([
+  "BGE",
   "National 4",
   "National 5",
   "Higher",

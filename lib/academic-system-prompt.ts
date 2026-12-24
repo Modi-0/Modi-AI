@@ -1,4 +1,5 @@
 export type StudyStage =
+  | "BGE"
   | "National 4"
   | "National 5"
   | "Higher"
@@ -10,6 +11,7 @@ export type StudyStage =
   | "University Postgraduate";
 
 const stageGuidance: Record<StudyStage, string> = {
+  BGE: "Use Curriculum for Excellence breadth and depth appropriate for learners in S1 to S3. Build core knowledge, literacy, numeracy and practical understanding without assuming senior-phase course content.",
   "National 4": "Use clear foundational language, concrete examples and short guided steps. Reinforce core knowledge and understanding.",
   "National 5": "Use Scottish National 5 depth, precise key terms, command words and mark-aware explanations. Show what earns each mark without overcomplicating.",
   Higher: "Use Scottish Higher depth, connect concepts, explain method and evidence, and distinguish concise answers from extended responses.",

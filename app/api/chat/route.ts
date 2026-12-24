@@ -100,7 +100,8 @@ export async function POST(request: Request) {
   try {
     constitutionPrompt = await loadModiConstitutionPrompt({
       fullName: profile.fullName,
-      stage: profile.stage,
+      stage: subject.qualification,
+      yearGroup: profile.yearGroup,
       targetGoal: profile.targetGoal,
     });
   } catch (error) {
@@ -232,7 +233,7 @@ export async function POST(request: Request) {
 
         const streamAnswer = async () => {
           for await (const token of streamModiResponse({
-            instructions: [constitutionPrompt, buildModiSystemPrompt(profile.stage as StudyStage, String(subject.name))].join("\n\n"),
+            instructions: [constitutionPrompt, buildModiSystemPrompt(String(subject.qualification) as StudyStage, String(subject.name))].join("\n\n"),
             messages,
             abortSignal: abortController.signal,
             maxOutputTokens: diagramRelatedRequest ? 2_400 : 1_200,

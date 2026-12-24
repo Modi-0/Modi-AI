@@ -20,7 +20,9 @@ const ids = {
   queue: process.env.APPWRITE_QUEUE_TABLE_ID ?? "queue_state",
   papers: process.env.APPWRITE_ASSESSMENTS_TABLE_ID ?? "assessment_papers",
   schemes: process.env.APPWRITE_ASSESSMENT_SCHEMES_TABLE_ID ?? "assessment_schemes",
-  attempts: process.env.APPWRITE_ATTEMPTS_TABLE_ID ?? "assessment_attempts"
+  attempts: process.env.APPWRITE_ATTEMPTS_TABLE_ID ?? "assessment_attempts",
+  exams: process.env.APPWRITE_EXAMS_TABLE_ID ?? "exams",
+  progress: process.env.APPWRITE_PROGRESS_TABLE_ID ?? "subject_progress"
 };
 const client = new Client().setEndpoint(endpoint).setProject(projectId).setKey(apiKey);
 const db = new TablesDB(client);
@@ -36,6 +38,8 @@ const tables = [
     id: ids.profiles, name: "Student Profiles",
     columns: [
       ["varchar", "userId", 36, true], ["varchar", "fullName", 120, true], ["varchar", "stage", 40, true],
+      ["varchar", "yearGroup", 2, false], ["varchar", "privacyConsentVersion", 32, false],
+      ["datetime", "privacyConsentAt", null, false], ["varchar", "privacyConsentMethod", 40, false],
       ["varchar", "institution", 180, false], ["text", "targetGoal", null, false], ["datetime", "createdAt", null, true]
     ],
     indexes: [{ key: "user_id_unique", type: "unique", columns: ["userId"] }]
@@ -123,6 +127,35 @@ const tables = [
       { key: "paper_unique", type: "unique", columns: ["paperId"] },
       { key: "owner_status", type: "key", columns: ["userId", "status"] }
     ]
+  },
+  {
+    id: ids.exams, name: "Modi Exam Papers",
+    columns: [
+      ["varchar", "userId", 36, true], ["varchar", "subjectId", 36, true],
+      ["varchar", "subject", 120, true], ["varchar", "qualification", 60, true],
+      ["varchar", "topic", 180, true], ["varchar", "format", 24, true],
+      ["varchar", "mode", 16, true], ["integer", "durationSeconds", null, true],
+      ["integer", "maxMarks", null, true], ["longtext", "questionsJson", null, true],
+      ["varchar", "status", 24, true], ["datetime", "createdAt", null, true]
+    ],
+    indexes: [
+      { key: "owner_lookup", type: "key", columns: ["userId"] },
+      { key: "owner_subject", type: "key", columns: ["userId", "subjectId"] }
+    ]
+  },
+  {
+    id: ids.progress, name: "Server-Locked Subject Progress",
+    columns: [
+      ["varchar", "userId", 36, true], ["varchar", "subjectId", 36, true],
+      ["varchar", "subject", 120, true], ["varchar", "qualification", 60, true],
+      ["integer", "averageScore", null, true], ["integer", "examsCompleted", null, true],
+      ["text", "strongTopics", null, false], ["text", "weakTopics", null, false],
+      ["datetime", "lastExamAt", null, false], ["datetime", "updatedAt", null, true]
+    ],
+    indexes: [
+      { key: "subject_unique", type: "unique", columns: ["subjectId"] },
+      { key: "owner_lookup", type: "key", columns: ["userId"] }
+    ]
   }
 ];
 
@@ -149,7 +182,7 @@ async function ensureDatabase() {
   }
 
   // Appwrite Free may refuse an additional database. Reuse the first existing one
-  // and create/verify Modi's eight tables in that database instead.
+  // and create/verify Modi's ten tables in that database instead.
   const existing = await db.list();
   const first = existing.databases?.[0];
   if (!first?.$id) {
@@ -258,8 +291,8 @@ async function main() {
   await ensureDatabase();
   for (const table of tables) await ensureTable(table);
   console.log("\nModi schema is ready.");
-  console.log("All eight tables have rowSecurity=true and no table-level permissions.");
-  console.log("Student-owned rows must be created with read/update/delete permissions for Role.user(userId).");
+  console.log("All ten tables have rowSecurity=true and no table-level permissions.");
+  console.log("Student-owned profile/workspace rows may use owner permissions; subject_progress rows must be created with read-only Permission.read(Role.user(userId)) permissions only.");
   console.log("Queue rows are created by the server and receive owner-only row permissions; never grant table-wide access.");
 }
 

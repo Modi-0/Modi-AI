@@ -13,6 +13,8 @@ const serverEnvSchema = z.object({
   APPWRITE_ASSESSMENTS_TABLE_ID: z.string().default("assessment_papers"),
   APPWRITE_ASSESSMENT_SCHEMES_TABLE_ID: z.string().default("assessment_schemes"),
   APPWRITE_ATTEMPTS_TABLE_ID: z.string().default("assessment_attempts"),
+  APPWRITE_EXAMS_TABLE_ID: z.string().default("exams"),
+  APPWRITE_PROGRESS_TABLE_ID: z.string().default("subject_progress"),
   GEMINI_API_KEYS: z.string().optional().default(""),
   GROQ_API_KEY: z.string().optional().default(""),
   CEREBRAS_API_KEY: z.string().optional().default(""),
