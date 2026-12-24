@@ -32,7 +32,7 @@ export default function PrivacyNoticePage() {
           <p>Do not enter passwords, payment details, home addresses, private contact details or sensitive personal information into Modi chat. Use only the information needed for your learning question.</p>
         </section>
         <section><h2>Children and young people</h2>
-          <p>Modi is designed for S1–S6 learners. The onboarding flow asks the pupil to confirm they are at least 13, or records a parent/guardian attestation for a pupil under 13. The current form records that attestation but does not independently verify the adult&apos;s identity. Modupath must put an appropriate verified parental-authorisation process in place before enabling accounts for under-13 pupils at public launch.</p>
+          <p>Modi is designed for S1–S6 learners. New account onboarding is currently limited to pupils aged 13 or older. Under-13 accounts are not enabled until Modupath has implemented a verified parent-authorisation process. A simple checkbox or unverified parent statement would not be enough to demonstrate that the adult has parental responsibility.</p>
           <p>Modupath should apply the Children&apos;s Code principles of best interests, age-appropriate transparency, data minimisation, high privacy by default and limiting unnecessary profiling or sharing.</p>
         </section>
         <section><h2>Your choices and rights</h2>

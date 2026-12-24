@@ -20,15 +20,11 @@ const onboardingSchema = z.object({
   targetGoal: z.string().trim().max(500).optional().default(""),
   subjects: z.array(subjectSchema).min(1).max(80),
   privacyAccepted: z.literal(true),
-  ageAttestation: z.enum(["13_or_older", "under_13_guardian"]),
-  guardianAttestation: z.boolean().optional().default(false)
+  ageAttestation: z.literal("13_or_older")
 }).strict().superRefine((value, context) => {
   const names = value.subjects.map((subject) => subject.name);
   if (new Set(names).size !== names.length) {
     context.addIssue({ code: "custom", path: ["subjects"], message: "Choose each subject only once." });
-  }
-  if (value.ageAttestation === "under_13_guardian" && value.guardianAttestation !== true) {
-    context.addIssue({ code: "custom", path: ["guardianAttestation"], message: "A parent or guardian must confirm this step for a pupil under 13." });
   }
 });
 
@@ -148,7 +144,7 @@ export async function POST(request: Request) {
         targetGoal: parsed.data.targetGoal,
         privacyConsentVersion: "modi-privacy-2026-12-24",
         privacyConsentAt: now,
-        privacyConsentMethod: parsed.data.ageAttestation === "13_or_older" ? "student_13_plus" : "guardian_attested_under_13",
+        privacyConsentMethod: "student_13_plus",
         createdAt: now
       },
       permissions: ownerOnlyPermissions(user.$id)

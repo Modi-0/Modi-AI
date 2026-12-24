@@ -57,8 +57,8 @@ export function OnboardingModal({ initialName = "", onComplete }: Props) {
       setError("Read the privacy information and confirm your consent before continuing.");
       return;
     }
-    if (ageAttestation === "under_13_guardian" && !guardianAttestation) {
-      setError("A parent or guardian must complete the consent confirmation for a pupil under 13.");
+    if (ageAttestation === "under_13_guardian") {
+      setError("Modi is currently accepting new accounts for pupils aged 13 or older. Under-13 accounts will open only after Modupath adds a verified parent-authorisation process.");
       return;
     }
 
@@ -165,19 +165,14 @@ export function OnboardingModal({ initialName = "", onComplete }: Props) {
             <label className="modi-age-select">Age confirmation
               <select value={ageAttestation} onChange={(event) => { setAgeAttestation(event.target.value as "13_or_older" | "under_13_guardian"); setGuardianAttestation(false); }}>
                 <option value="13_or_older">I am 13 or older</option>
-                <option value="under_13_guardian">I am under 13 — parent/guardian is completing consent</option>
+                <option value="under_13_guardian">I am under 13 — account setup is not yet available</option>
               </select>
             </label>
-            {ageAttestation === "under_13_guardian" && (
-              <label className="modi-consent-check">
-                <input type="checkbox" checked={guardianAttestation} onChange={(event) => setGuardianAttestation(event.target.checked)} />
-                <span>I am the pupil&apos;s parent or guardian and I confirm that I have read the privacy notice and authorise this account setup.</span>
-              </label>
-            )}
+            {ageAttestation === "under_13_guardian" && <p className="modi-form-error">Under-13 accounts are not available until Modupath has a verified parent-authorisation process in place.</p>}
           </div>
 
           {error && <p className="modi-form-error" role="alert">{error}</p>}
-          <button className="modi-onboarding-submit" type="submit" disabled={busy || subjects.length === 0}>
+          <button className="modi-onboarding-submit" type="submit" disabled={busy || subjects.length === 0 || ageAttestation === "under_13_guardian"}>
             {busy ? "Creating your study space…" : "Create my study space"} <span>→</span>
           </button>
           <p className="modi-onboarding-footnote">Your subjects and levels can be changed at any time in Settings.</p>
