@@ -15,6 +15,7 @@ const serverEnvSchema = z.object({
   APPWRITE_ATTEMPTS_TABLE_ID: z.string().default("assessment_attempts"),
   GEMINI_API_KEYS: z.string().optional().default(""),
   GROQ_API_KEY: z.string().optional().default(""),
+  CEREBRAS_API_KEY: z.string().optional().default(""),
   CLOUDFLARE_ACCOUNT_ID: z.string().optional().default(""),
   CLOUDFLARE_API_TOKEN: z.string().optional().default(""),
   CLOUDFLARE_AI_MODEL: z.string().optional().default("@cf/meta/llama-3.1-8b-instruct"),
@@ -31,10 +32,10 @@ const serverEnvSchema = z.object({
   MODI_QUEUE_GLOBAL_RPS: z.coerce.number().int().min(1).max(30).default(3),
   MODI_QUEUE_LEASE_MS: z.coerce.number().int().min(30_000).max(300_000).default(120_000),
   MODI_QUEUE_MAX_TICKETS: z.coerce.number().int().min(50).max(2_000).default(500),
-  MODI_STUDENT_ACTIVE_LIMIT: z.coerce.number().int().min(1).max(3).default(3),
+  MODI_STUDENT_ACTIVE_LIMIT: z.coerce.number().int().min(1).max(3).default(1),
   MODI_STUDENT_LEASE_MS: z.coerce.number().int().min(30_000).max(300_000).default(120_000),
   NEXT_PUBLIC_SITE_URL: z.string().url().optional(),
-  NEXT_PUBLIC_MAX_ACTIVE_PER_STUDENT: z.coerce.number().int().min(1).max(3).default(3)
+  NEXT_PUBLIC_MAX_ACTIVE_PER_STUDENT: z.coerce.number().int().min(1).max(3).default(1)
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

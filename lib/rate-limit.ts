@@ -2,7 +2,7 @@ import { acquireStudentSlot } from "@/lib/distributed-queue";
 import { getServerEnv } from "@/lib/env";
 
 export function studentConcurrencyMessage(): string {
-  const limit = getServerEnv().MODI_STUDENT_ACTIVE_LIMIT;
+  const limit = Math.min(1, getServerEnv().MODI_STUDENT_ACTIVE_LIMIT);
   if (limit === 1) {
     return "You currently have a question active. Please wait for Modi to finish answering or stop the current response before sending another.";
   }

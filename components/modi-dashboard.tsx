@@ -22,7 +22,7 @@ type Thread = { $id: string; userId: string; subjectId: string; title: string; c
 type ChatMessage = { $id: string; role: "user" | "assistant"; content: string; provider?: string; liveState?: "queued" | "thinking" | "generating"; position?: number };
 type Bootstrap = { user: { id: string; name: string; email: string }; profile: Profile | null; subjects: Subject[]; threads: Thread[]; messages: ChatMessage[] };
 
-const MAX_ACTIVE_PER_STUDENT = Math.max(1, Math.min(3, Number(process.env.NEXT_PUBLIC_MAX_ACTIVE_PER_STUDENT ?? "3") || 3));
+const MAX_ACTIVE_PER_STUDENT = 1;
 
 const stages: StudyStage[] = ["National 4", "National 5", "Higher", "Advanced Higher", "College NC", "College HNC", "College HND", "University Undergraduate", "University Postgraduate"];
 const quickPrompts = [

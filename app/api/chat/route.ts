@@ -207,18 +207,11 @@ export async function POST(request: Request) {
       };
 
       try {
-        // Keep intermediary proxies from treating a quiet FIFO wait as an idle connection.
+        // Normal requests go straight to the provider race. The queue is only
+        // entered below if every configured provider pool returns HTTP 429.
         heartbeatTimer = setInterval(() => {
-          try { controller.enqueue(encoder.encode(": keep-alive\n\n")); } catch { /* disconnected */ }
+          try { controller.enqueue(encoder.encode(`: keep-alive\n\n`)); } catch { /* disconnected */ }
         }, 15_000);
-
-        queueLease = await acquireDistributedQueueSlot(user.$id, requestId, async (status) => {
-          if (status.type === "queued") {
-            emit(controller, "status", { state: "queued", position: status.position });
-          } else {
-            emit(controller, "status", { state: "thinking" });
-          }
-        }, abortController.signal);
 
         leaseTimer = setInterval(() => {
           void Promise.all([
@@ -237,26 +230,50 @@ export async function POST(request: Request) {
 
         const diagramRelatedRequest = /\b(diagram|draw|illustrat|label(?:led|ed)?|schematic|flowchart|graph|plot|circuit|apparatus|lens|cell structure|particle model|logic gate|molecule|anatomy)\b/i.test(parsed.data.content);
 
-        for await (const token of streamModiResponse({
-          instructions: [constitutionPrompt, buildModiSystemPrompt(profile.stage as StudyStage, String(subject.name))].join("\n\n"),
-          messages,
-          abortSignal: abortController.signal,
-          maxOutputTokens: diagramRelatedRequest ? 2_400 : 1_200,
-          onEvent: (event) => {
-            if (event.type === "provider_attempt") {
-              provider = event.provider;
-              emit(controller, "provider", { provider: event.provider, model: event.modelId });
-            } else if (event.type === "provider_fallback") {
-              provider = event.to;
-              emit(controller, "provider", { provider: event.to, fallback: true, reason: event.reason });
-            } else if (event.type === "provider_success") {
-              provider = event.provider;
-              emit(controller, "status", { state: "generating", provider });
+        const streamAnswer = async () => {
+          for await (const token of streamModiResponse({
+            instructions: [constitutionPrompt, buildModiSystemPrompt(profile.stage as StudyStage, String(subject.name))].join("\n\n"),
+            messages,
+            abortSignal: abortController.signal,
+            maxOutputTokens: diagramRelatedRequest ? 2_400 : 1_200,
+            onEvent: (event) => {
+              if (event.type === "provider_attempt") {
+                provider = event.provider;
+                emit(controller, "provider", { provider: event.provider, model: event.modelId });
+              } else if (event.type === "provider_fallback") {
+                provider = event.to;
+                emit(controller, "provider", { provider: event.to, fallback: true, reason: event.reason });
+              } else if (event.type === "provider_success") {
+                provider = event.provider;
+                emit(controller, "status", { state: "generating", provider });
+              }
+            },
+          })) {
+            answer += token;
+            emit(controller, "token", { text: token });
+          }
+        };
+
+        try {
+          await streamAnswer();
+        } catch (error) {
+          if (!(error instanceof AllProvidersExhaustedError) || !error.quotaExhausted) throw error;
+
+          logQueueTelemetry("all_provider_pools_rate_limited", {
+            userHash: user.$id.slice(0, 8),
+            failures: error.providerErrors.length,
+          });
+          queueLease = await acquireDistributedQueueSlot(user.$id, requestId, async (status) => {
+            if (status.type === "queued") {
+              emit(controller, "status", { state: "queued", position: status.position });
+            } else {
+              emit(controller, "status", { state: "thinking" });
             }
-          },
-        })) {
-          answer += token;
-          emit(controller, "token", { text: token });
+          }, abortController.signal);
+
+          // This queued retry is reserved for the all-pools-HTTP-429 case.
+          // Standard requests bypass the global requests-per-second gate.
+          await streamAnswer();
         }
 
         if (!answer.trim()) throw new Error("The AI provider returned an empty answer.");

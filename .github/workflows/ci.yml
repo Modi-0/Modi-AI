@@ -34,6 +34,7 @@ jobs:
       APPWRITE_ATTEMPTS_TABLE_ID: assessment_attempts
       GEMINI_API_KEYS: ""
       GROQ_API_KEY: ""
+      CEREBRAS_API_KEY: ""
       OPENROUTER_API_KEY: ""
       CLOUDFLARE_ACCOUNT_ID: ""
       CLOUDFLARE_API_TOKEN: ""
