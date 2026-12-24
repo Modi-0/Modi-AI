@@ -89,7 +89,7 @@ export function ModiDiagramSymbol({
 }: Props) {
   return (
     <g transform={`translate(${x} ${y}) rotate(${rotation} ${width / 2} ${height / 2}) scale(${width / 100} ${height / 100})`} opacity={opacity}>
-      <g stroke={stroke} fill={fill} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      <g stroke={stroke} fill={fill} color={stroke} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
         <SymbolBody name={name} />
       </g>
       {label ? (
