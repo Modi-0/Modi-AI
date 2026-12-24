@@ -128,7 +128,7 @@ const SVG_SANITIZER_OPTIONS = {
   ALLOW_DATA_ATTR: false,
   SANITIZE_NAMED_PROPS: true,
   RETURN_TRUSTED_TYPE: false,
-} as const;
+};
 
 async function sanitizeSvg(markup: string): Promise<string> {
   if (markup.length > 250_000) throw new Error("The SVG diagram is too large to render safely.");
@@ -349,7 +349,8 @@ export function DiagramRenderer({ language, source }: { language: DiagramLanguag
             startOnLoad: false,
             securityLevel: "strict",
             theme: "default",
-            flowchart: { htmlLabels: false, useMaxWidth: true },
+            htmlLabels: false,
+            flowchart: { useMaxWidth: true },
             themeVariables: { fontFamily: "Arial, sans-serif" },
           });
           await mermaid.parse(source);
