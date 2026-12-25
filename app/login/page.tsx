@@ -56,15 +56,23 @@ export default function LoginPage() {
       router.replace("/dashboard");
     } catch (cause) {
       const rawMessage = cause instanceof Error ? cause.message.toLowerCase() : "";
+      const appwriteError = cause && typeof cause === "object"
+        ? cause as { type?: unknown; code?: unknown }
+        : {};
+      const errorType = typeof appwriteError.type === "string" ? appwriteError.type.toLowerCase() : "";
+      const errorCode = typeof appwriteError.code === "number" ? appwriteError.code : null;
 
-      if (rawMessage.includes("user_already_exists") || rawMessage.includes("user already exists")) {
+      if (errorType.includes("already_exists") || rawMessage.includes("user_already_exists") || rawMessage.includes("user already exists")) {
         setError("An account already uses this email address. Switch to Sign in.");
-      } else if (rawMessage.includes("invalid_credentials") || rawMessage.includes("invalid credentials")) {
+      } else if (errorType.includes("invalid_credentials") || rawMessage.includes("invalid_credentials") || rawMessage.includes("invalid credentials")) {
         setError("That email and password do not match. Check them and try again.");
+      } else if (errorType.includes("password") || rawMessage.includes("password")) {
+        setError("Appwrite rejected this password. Use a different password with at least 8 characters.");
+      } else if (errorType === "general_argument_invalid") {
+        setError("Appwrite rejected this browser address (general_argument_invalid). The current preview domain has now been registered. Refresh the page and try again.");
       } else {
-        setError(mode === "signup"
-          ? "We couldn't create your account. Check your details and try again."
-          : "We couldn't sign you in. Check your details and try again.");
+        const detail = errorType || (errorCode ? "HTTP " + errorCode : "unknown error");
+        setError((mode === "signup" ? "Account creation failed" : "Sign-in failed") + " (Appwrite: " + detail + "). Refresh and try again. Share this error code if it continues; never share your password.");
       }
     } finally {
       setBusy(false);
