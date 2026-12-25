@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { OAuthProvider } from "appwrite";
 import { ArrowLeft, BookOpen, Check, Download, Link2, Plus, Save, ShieldCheck, Trash2, UserRound, X } from "lucide-react";
 import { getAppwriteAccount } from "@/lib/appwrite-client";
-import { authenticatedFetch } from "@/lib/client-api";
+import { authenticatedFetch, readApiJson } from "@/lib/client-api";
 import { QUALIFICATION_LEVELS, SECONDARY_YEAR_GROUPS, SQA_SUBJECTS, type QualificationLevel, type SecondaryYearGroup, type SqaSubject } from "@/lib/sqa-subjects";
 
 type Subject = { $id: string; name: SqaSubject; qualification: string };
@@ -48,7 +48,7 @@ export default function SettingsPage() {
 
   const load = useCallback(async () => {
     const response = await authenticatedFetch("/api/student-settings");
-    const result = await response.json() as SettingsData & { error?: string };
+    const result = await readApiJson<SettingsData & { error?: string }>(response);
     if (!response.ok) throw new Error(result.error ?? "Your settings could not be loaded.");
     setData(result);
     setFullName(result.profile?.fullName ?? result.user.name ?? "");
