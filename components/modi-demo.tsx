@@ -230,7 +230,7 @@ export default function ModiDemo() {
             </div>
           </form>
           <p className="composer-disclaimer">
-            This demo does not contact Modi's AI service. <Link href="/login">Sign in for live chat.</Link>
+            This demo does not contact Modi&apos;s AI service. <Link href="/login">Sign in for live chat.</Link>
           </p>
         </div>
       </section>
