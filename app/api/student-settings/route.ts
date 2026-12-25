@@ -79,18 +79,26 @@ export async function GET(request: Request) {
   const user = await getAuthenticatedUser(request);
   if (!user) return unauthorizedResponse();
 
-  const ids = await getIds();
-  const db = getAdminTablesDB();
-  const [profileRows, subjectRows] = await Promise.all([
-    db.listRows({ databaseId: ids.databaseId, tableId: ids.profiles, queries: [Query.equal("userId", user.$id), Query.limit(1)] }),
-    db.listRows({ databaseId: ids.databaseId, tableId: ids.subjects, queries: [Query.equal("userId", user.$id), Query.orderAsc("name"), Query.limit(100)] })
-  ]);
+  try {
+    const ids = await getIds();
+    const db = getAdminTablesDB();
+    const [profileRows, subjectRows] = await Promise.all([
+      db.listRows({ databaseId: ids.databaseId, tableId: ids.profiles, queries: [Query.equal("userId", user.$id), Query.limit(1)] }),
+      db.listRows({ databaseId: ids.databaseId, tableId: ids.subjects, queries: [Query.equal("userId", user.$id), Query.orderAsc("name"), Query.limit(100)] })
+    ]);
 
-  return Response.json({
-    user: { id: user.$id, name: user.name, email: user.email },
-    profile: profileRows.rows[0] ?? null,
-    subjects: subjectRows.rows
-  }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json({
+      user: { id: user.$id, name: user.name, email: user.email },
+      profile: profileRows.rows[0] ?? null,
+      subjects: subjectRows.rows
+    }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    console.error("[modi] student settings GET failed:", error instanceof Error ? error.name : "unknown");
+    return Response.json(
+      { error: "Your settings could not be loaded. The service is temporarily unavailable; please try again shortly." },
+      { status: 503, headers: { "Cache-Control": "no-store" } }
+    );
+  }
 }
 
 /** One-time onboarding. Existing profiles cannot be overwritten through this route. */
