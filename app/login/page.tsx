@@ -35,44 +35,67 @@ export default function LoginPage() {
     setError("");
     setBusy(true);
 
-    try {
-      const account = getAppwriteAccount();
-      const cleanEmail = email.trim().toLowerCase();
+    const account = getAppwriteAccount();
+    const cleanEmail = email.trim().toLowerCase();
+    let accountCreated = false;
 
+    try {
       if (mode === "signup") {
-        await account.create({
-          userId: ID.unique(),
-          email: cleanEmail,
-          password,
-          name: name.trim()
-        });
+        try {
+          await account.create({
+            userId: ID.unique(),
+            email: cleanEmail,
+            password,
+            name: name.trim()
+          });
+          accountCreated = true;
+        } catch (cause) {
+          const details = cause && typeof cause === "object"
+            ? cause as { type?: unknown; code?: unknown; message?: unknown }
+            : {};
+          const type = typeof details.type === "string" ? details.type.toLowerCase() : "";
+          const message = cause instanceof Error ? cause.message.toLowerCase() : "";
+
+          if (type.includes("already_exists") || message.includes("user_already_exists")) {
+            setMode("login");
+            setError("An account already exists for this email. You are now on Sign in. Use Forgot password if you cannot remember its password.");
+          } else if (type.includes("pwned") || type.includes("personal_data") || message.includes("pwned")) {
+            setError("Choose a new, unique password that has not been used on another account.");
+          } else if (type.includes("password")) {
+            setError("Appwrite rejected this password. Use a new password with at least 8 characters.");
+          } else {
+            const code = typeof details.code === "number" ? details.code : null;
+            const detail = type || (code ? "HTTP " + code : "unknown error");
+            setError("Account creation could not be completed (Appwrite: " + detail + "). If you have already tried registering this email, switch to Sign in before trying again.");
+          }
+          return;
+        }
       }
 
-      await account.createEmailPasswordSession({
-        email: cleanEmail,
-        password
-      });
+      try {
+        await account.createEmailPasswordSession({
+          email: cleanEmail,
+          password
+        });
+        router.replace("/dashboard");
+      } catch (cause) {
+        const details = cause && typeof cause === "object"
+          ? cause as { type?: unknown; code?: unknown }
+          : {};
+        const type = typeof details.type === "string" ? details.type.toLowerCase() : "";
+        const code = typeof details.code === "number" ? details.code : null;
 
-      router.replace("/dashboard");
-    } catch (cause) {
-      const rawMessage = cause instanceof Error ? cause.message.toLowerCase() : "";
-      const appwriteError = cause && typeof cause === "object"
-        ? cause as { type?: unknown; code?: unknown }
-        : {};
-      const errorType = typeof appwriteError.type === "string" ? appwriteError.type.toLowerCase() : "";
-      const errorCode = typeof appwriteError.code === "number" ? appwriteError.code : null;
-
-      if (errorType.includes("already_exists") || rawMessage.includes("user_already_exists") || rawMessage.includes("user already exists")) {
-        setError("An account already uses this email address. Switch to Sign in.");
-      } else if (errorType.includes("invalid_credentials") || rawMessage.includes("invalid_credentials") || rawMessage.includes("invalid credentials")) {
-        setError("That email and password do not match. Check them and try again.");
-      } else if (errorType.includes("password") || rawMessage.includes("password")) {
-        setError("Appwrite rejected this password. Use a different password with at least 8 characters.");
-      } else if (errorType === "general_argument_invalid") {
-        setError("Appwrite rejected this browser address (general_argument_invalid). The current preview domain has now been registered. Refresh the page and try again.");
-      } else {
-        const detail = errorType || (errorCode ? "HTTP " + errorCode : "unknown error");
-        setError((mode === "signup" ? "Account creation failed" : "Sign-in failed") + " (Appwrite: " + detail + "). Refresh and try again. Share this error code if it continues; never share your password.");
+        if (accountCreated) {
+          setMode("login");
+          setError("Your account was created, but automatic sign-in did not finish. You are now on Sign in. Try the same email, and use Forgot password if the password is not accepted.");
+        } else if (type.includes("invalid_credentials") || type.includes("user_invalid_credentials") || type.includes("user_not_found")) {
+          setError("The email or password is not correct. Check both, or use Forgot password to reset the password.");
+        } else if (type.includes("pwned") || type.includes("personal_data")) {
+          setError("This password was flagged by the security check. Reset it to a new, unique password before signing in.");
+        } else {
+          const detail = type || (code ? "HTTP " + code : "unknown error");
+          setError("Sign-in could not be completed (Appwrite: " + detail + "). Check your details or use Forgot password.");
+        }
       }
     } finally {
       setBusy(false);
@@ -164,7 +187,7 @@ export default function LoginPage() {
                 Full name
                 <input
                   value={name}
-                  onChange={(event) => setName(event.target.value)}
+                  onChange={(event) => { setName(event.target.value); setError(""); }}
                   placeholder="Your name"
                   autoComplete="name"
                   required
@@ -181,7 +204,7 @@ export default function LoginPage() {
                 <input
                   type="email"
                   value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  onChange={(event) => { setEmail(event.target.value); setError(""); }}
                   placeholder="you@example.com"
                   autoComplete="email"
                   required
@@ -196,7 +219,7 @@ export default function LoginPage() {
                 <input
                   type={showPassword ? "text" : "password"}
                   value={password}
-                  onChange={(event) => setPassword(event.target.value)}
+                  onChange={(event) => { setPassword(event.target.value); setError(""); }}
                   placeholder={mode === "signup" ? "At least 8 characters" : "Enter your password"}
                   autoComplete={mode === "signup" ? "new-password" : "current-password"}
                   required
