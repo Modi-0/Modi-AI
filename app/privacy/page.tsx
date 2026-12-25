@@ -43,7 +43,6 @@ export default function PrivacyNoticePage() {
           <p>This is an application-facing plain-language notice, not a legal certification. Modupath should have the complete privacy framework reviewed before inviting pupils to use the live service.</p>
         </section>
         <p className="modi-privacy-version">Privacy notice version: modi-privacy-2026-12-24</p>
-        <Link href="/settings" className="modi-privacy-settings-link">Open privacy controls in Settings →</Link>
       </article>
       <footer className="modi-settings-footer">Modi · Your Pathway to Excellence · by Modupath</footer>
     </main>
