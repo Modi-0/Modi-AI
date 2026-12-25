@@ -101,9 +101,9 @@ export default function LoginPage() {
           </Link>
 
           <div className="auth-v3-story">
-            <span className="auth-v3-eyebrow">A STUDY SPACE THAT'S YOURS</span>
+            <span className="auth-v3-eyebrow">A STUDY SPACE FOR YOU</span>
             <h2>Make room for <span>your next big idea.</span></h2>
-            <p>Ask questions, get unstuck and build confidence in the subjects you're learning.</p>
+            <p>Ask questions, get unstuck and build confidence in the subjects you are learning.</p>
           </div>
 
           <div className="auth-v3-subjects" aria-label="Subjects">
