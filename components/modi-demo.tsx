@@ -2,6 +2,8 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import ReactMarkdown from "react-markdown";
 import {
   BookOpen, GraduationCap, Menu, MessageSquare, Send, Settings,
   Sparkles, SquarePen, X
@@ -36,7 +38,7 @@ const sampleMessages: DemoMessage[] = [
   {
     id: "sample-modi",
     role: "assistant",
-    content: "Osmosis is the net movement of water molecules through a selectively permeable membrane from a region of higher water concentration to a region of lower water concentration.\n\nIn plant cells, water entering by osmosis helps the cell become **turgid**. The cell contents push against the cell wall, helping the plant stay firm and supported.",
+    content: "Osmosis is the net movement of water molecules through a selectively permeable membrane from a region of higher water concentration to a region of lower water concentration.\n\nIn plant cells, water entering by osmosis helps the cell become turgid. The cell contents push against the cell wall, helping the plant stay firm and supported.",
   },
 ];
 
@@ -55,11 +57,12 @@ export default function ModiDemo() {
     event.preventDefault();
     const content = input.trim();
     if (!content) return;
+    const messageId = crypto.randomUUID();
     setMessages((current) => [
       ...current,
-      { id: "demo-user-" + Date.now(), role: "user", content },
+      { id: "demo-user-" + messageId, role: "user", content },
       {
-        id: "demo-reply-" + Date.now(),
+        id: "demo-reply-" + messageId,
         role: "assistant",
         content: "This is the no-login interface preview. Your message is displayed locally only; it has not been sent to Modi's AI and has not been saved. Use the sign-in page to test live responses once your account is working.",
       },
@@ -68,7 +71,7 @@ export default function ModiDemo() {
   }
 
   return (
-    <main className="dashboard-shell">
+    <main className="dashboard-shell modi-demo-light">
       {mobileSidebarOpen && (
         <button
           className="sidebar-scrim"
@@ -80,7 +83,7 @@ export default function ModiDemo() {
       <aside className={`study-sidebar ${mobileSidebarOpen ? "sidebar-open" : ""}`}>
         <div className="sidebar-head">
           <Link href="/demo" className="brand-lockup" aria-label="Modi demo">
-            <span className="brand-mark"><BookOpen size={18} /></span>
+            <Image src="/modi-icon.svg" width={32} height={32} alt="" priority />
             <span>modi<span className="brand-dot">.</span></span>
           </Link>
           <button className="icon-button mobile-close" onClick={() => setMobileSidebarOpen(false)} aria-label="Close sidebar">
@@ -192,9 +195,7 @@ export default function ModiDemo() {
                         <strong>{message.role === "assistant" ? "Modi · sample" : "Guest preview"}</strong>
                       </div>
                       <div className="markdown-body">
-                        {message.content.split("\n").map((paragraph, index) => (
-                          <p key={index}>{paragraph}</p>
-                        ))}
+                        <ReactMarkdown>{message.content}</ReactMarkdown>
                       </div>
                     </div>
                   </article>
