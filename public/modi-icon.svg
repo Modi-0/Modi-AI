@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#0b1422"/><rect x="42" y="42" width="428" height="428" rx="94" fill="#142640" stroke="#9dc5ff" stroke-opacity=".45" stroke-width="8"/><path d="M112 352V160h48l96 112 96-112h48v192h-52V238l-92 104-92-104v114z" fill="#c4ddff"/><circle cx="390" cy="126" r="18" fill="#9be4ca"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Modi">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#19B7A5"/>
+      <stop offset="1" stop-color="#087E78"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="488" height="488" rx="142" fill="url(#bg)"/>
+  <path d="M104 362V188c0-31 35-48 59-27l93 80 93-80c24-21 59-4 59 27v174h-65V230l-87 75-87-75v132z" fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-width="5"/>
+  <circle cx="393" cy="115" r="29" fill="#FFD166"/>
+  <path d="M393 66v-18M393 182v-18M344 115h-18M460 115h-18" stroke="#FFD166" stroke-width="9" stroke-linecap="round"/>
+</svg>

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -91,128 +92,158 @@ export default function LoginPage() {
     && new URLSearchParams(window.location.search).get("auth") === "failed";
 
   return (
-    <main className="auth-v2-shell">
-      <section className="auth-v2-card" aria-labelledby="auth-title">
-        <header className="auth-v2-header">
-          <Link href="/login" className="auth-v2-wordmark" aria-label="Modi sign in">
-            modi<span>.</span>
+    <main className="auth-v3-shell">
+      <div className="auth-v3-frame">
+        <aside className="auth-v3-visual">
+          <Link href="/login" className="auth-v3-brand" aria-label="Modi">
+            <Image src="/modi-icon.svg" width={46} height={46} alt="" priority />
+            <span>modi<span className="auth-v3-brand-dot">.</span></span>
           </Link>
-          <p className="auth-v2-audience">STUDENT STUDY SPACE</p>
-        </header>
 
-        <div className="auth-v2-intro">
-          <p className="auth-v2-kicker">{mode === "login" ? "WELCOME BACK" : "GET STARTED"}</p>
-          <h1 id="auth-title">{mode === "login" ? "Sign in to Modi" : "Create your account"}</h1>
-          <p>{mode === "login"
-            ? "Pick up where you left off and get back to learning."
-            : "Create an account to start your study space."}</p>
-        </div>
+          <div className="auth-v3-story">
+            <span className="auth-v3-eyebrow">A STUDY SPACE THAT'S YOURS</span>
+            <h2>Make room for <span>your next big idea.</span></h2>
+            <p>Ask questions, get unstuck and build confidence in the subjects you're learning.</p>
+          </div>
 
-        <button
-          type="button"
-          className="auth-v2-google"
-          disabled={Boolean(oauthBusy) || busy}
-          onClick={startGoogleSignIn}
-        >
-          <GoogleMark />
-          <span>{oauthBusy ? "Opening Google…" : "Continue with Google"}</span>
-        </button>
+          <div className="auth-v3-subjects" aria-label="Subjects">
+            <span>Mathematics</span>
+            <span>Sciences</span>
+            <span>English</span>
+            <span>Computing</span>
+          </div>
 
-        <div className="auth-v2-divider"><span>or use your email</span></div>
-
-        <form onSubmit={submit} className="auth-v2-form">
-          {mode === "signup" && (
-            <label>
-              Full name
-              <input
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="Your name"
-                autoComplete="name"
-                required
-                minLength={2}
-                maxLength={120}
-              />
-            </label>
-          )}
-
-          <label>
-            Email address
-            <span className="auth-v2-input">
-              <Mail size={18} aria-hidden="true" />
-              <input
-                type="email"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="you@example.com"
-                autoComplete="email"
-                required
-              />
-            </span>
-          </label>
-
-          <label>
-            Password
-            <span className="auth-v2-input">
-              <LockKeyhole size={18} aria-hidden="true" />
-              <input
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                placeholder={mode === "signup" ? "At least 8 characters" : "Enter your password"}
-                autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                required
-                minLength={8}
-              />
-              <button
-                type="button"
-                className="auth-v2-password-toggle"
-                aria-label={showPassword ? "Hide password" : "Show password"}
-                onClick={() => setShowPassword((visible) => !visible)}
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </span>
-          </label>
-
-          {mode === "login" && (
-            <div className="auth-v2-forgot">
-              <Link href="/reset-password">Forgot password?</Link>
+          <div className="auth-v3-student-note" aria-hidden="true">
+            <span className="auth-v3-note-spark">✦</span>
+            <div>
+              <strong>One step at a time.</strong>
+              <small>Your learning. Your progress.</small>
             </div>
-          )}
+          </div>
+          <span className="auth-v3-decoration auth-v3-decoration-one" aria-hidden="true" />
+          <span className="auth-v3-decoration auth-v3-decoration-two" aria-hidden="true" />
+        </aside>
 
-          {(error || oauthFailed) && (
-            <p className="auth-v2-error" role="alert">
-              {error || "Google sign-in was not completed. Try again or use your email and password."}
-            </p>
-          )}
+        <section className="auth-v3-panel" aria-labelledby="auth-title">
+          <header className="auth-v3-mobile-brand">
+            <Image src="/modi-icon.svg" width={39} height={39} alt="" priority />
+            <span>modi<span>.</span></span>
+          </header>
 
-          <button className="auth-v2-submit" disabled={busy || Boolean(oauthBusy)} type="submit">
-            <span>{busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}</span>
-            <ArrowRight size={18} aria-hidden="true" />
-          </button>
-        </form>
+          <div className="auth-v3-intro">
+            <p className="auth-v3-kicker">{mode === "signup" ? "LET'S GET STARTED" : "GOOD TO HAVE YOU BACK"}</p>
+            <h1 id="auth-title">{mode === "signup" ? "Create your account" : "Sign in to Modi"}</h1>
+            <p>{mode === "signup"
+              ? "Set up your study space. It only takes a moment."
+              : "Sign in and pick up where you left off."}</p>
+          </div>
 
-        <p className="auth-v2-switch">
-          {mode === "login" ? "New to Modi?" : "Already have an account?"}
           <button
             type="button"
-            onClick={() => {
-              setMode(mode === "login" ? "signup" : "login");
-              setError("");
-            }}
+            className="auth-v3-google"
+            disabled={Boolean(oauthBusy) || busy}
+            onClick={startGoogleSignIn}
           >
-            {mode === "login" ? "Create an account" : "Sign in"}
+            <GoogleMark />
+            <span>{oauthBusy ? "Opening Google…" : "Continue with Google"}</span>
           </button>
-        </p>
 
-        <p className="auth-v2-privacy">
-          Your account is managed securely by Appwrite. Read the{" "}
-          <Link href="/privacy">privacy information</Link>.
-        </p>
-      </section>
+          <div className="auth-v3-divider"><span>or use your email</span></div>
 
-      <footer className="auth-v2-footer">Modi by Modupath · Made for learning in Scotland</footer>
+          <form onSubmit={submit} className="auth-v3-form">
+            {mode === "signup" && (
+              <label>
+                Full name
+                <input
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="Your name"
+                  autoComplete="name"
+                  required
+                  minLength={2}
+                  maxLength={120}
+                />
+              </label>
+            )}
+
+            <label>
+              Email address
+              <span className="auth-v3-input">
+                <Mail size={18} aria-hidden="true" />
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  placeholder="you@example.com"
+                  autoComplete="email"
+                  required
+                />
+              </span>
+            </label>
+
+            <label>
+              Password
+              <span className="auth-v3-input">
+                <LockKeyhole size={18} aria-hidden="true" />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder={mode === "signup" ? "At least 8 characters" : "Enter your password"}
+                  autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                  required
+                  minLength={8}
+                />
+                <button
+                  type="button"
+                  className="auth-v3-password-toggle"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowPassword((visible) => !visible)}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </span>
+            </label>
+
+            {mode === "login" && (
+              <div className="auth-v3-forgot">
+                <Link href="/reset-password">Forgot password?</Link>
+              </div>
+            )}
+
+            {(error || oauthFailed) && (
+              <p className="auth-v3-error" role="alert">
+                {error || "Google sign-in was not completed. Try again or use your email and password."}
+              </p>
+            )}
+
+            <button className="auth-v3-submit" disabled={busy || Boolean(oauthBusy)} type="submit">
+              <span>{busy ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}</span>
+              <ArrowRight size={18} aria-hidden="true" />
+            </button>
+          </form>
+
+          <p className="auth-v3-switch">
+            {mode === "signup" ? "Already have an account?" : "New to Modi?"}
+            <button
+              type="button"
+              onClick={() => {
+                setMode(mode === "signup" ? "login" : "signup");
+                setError("");
+              }}
+            >
+              {mode === "signup" ? "Sign in" : "Create an account"}
+            </button>
+          </p>
+
+          <p className="auth-v3-privacy">
+            Your account is managed by Appwrite. Read the{" "}
+            <Link href="/privacy">privacy information</Link>.
+          </p>
+        </section>
+      </div>
+
+      <footer className="auth-v3-footer">Modi by Modupath <span>·</span> Made for learning in Scotland</footer>
     </main>
   );
 }
