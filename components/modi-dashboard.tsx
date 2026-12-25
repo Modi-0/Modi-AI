@@ -133,10 +133,9 @@ export default function ModiDashboard() {
           const result = await readApiJson<{ thread: Thread; error?: string }>(response);
           if (!response.ok) throw new Error(result.error ?? "Could not create your first study thread.");
           if (!cancelled) {
-              setSelectedThreadId(result.thread.$id);
-              setSelectedSubjectId(data.subjects[0].$id);
-              await refreshBootstrap();
-            }
+            setSelectedThreadId(result.thread.$id);
+            setSelectedSubjectId(data.subjects[0].$id);
+            await refreshBootstrap();
           }
         }
       } catch (error) {
