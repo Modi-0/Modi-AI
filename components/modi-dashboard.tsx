@@ -7,7 +7,7 @@ import ReactMarkdown, { type Components } from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import { getAppwriteAccount } from "@/lib/appwrite-client";
-import { authenticatedFetch } from "@/lib/client-api";
+import { authenticatedFetch, readApiJson } from "@/lib/client-api";
 import { OnboardingModal } from "@/components/OnboardingModal";
 import { ModiDiagram } from "@/components/diagrams/modi-diagram";
 import { DiagramRenderer } from "@/components/DiagramRenderer";
@@ -109,8 +109,8 @@ export default function ModiDashboard() {
 
   const refreshBootstrap = useCallback(async () => {
     const response = await authenticatedFetch("/api/study");
-    if (!response.ok) throw new Error((await response.json()).error ?? "Unable to load your study space.");
-    const data = await response.json() as Bootstrap;
+    const data = await readApiJson<Bootstrap & { error?: string }>(response);
+    if (!response.ok) throw new Error(data.error ?? "Unable to load your study space.");
     setBootstrap(data);
     setShowOnboarding(!data.profile);
     return data;
@@ -130,9 +130,9 @@ export default function ModiDashboard() {
             method: "POST",
             body: JSON.stringify({ action: "createThread", subjectId: data.subjects[0].$id, title: "Getting started" })
           });
-          if (response.ok) {
-            const result = await response.json();
-            if (!cancelled) {
+          const result = await readApiJson<{ thread: Thread; error?: string }>(response);
+          if (!response.ok) throw new Error(result.error ?? "Could not create your first study thread.");
+          if (!cancelled) {
               setSelectedThreadId(result.thread.$id);
               setSelectedSubjectId(data.subjects[0].$id);
               await refreshBootstrap();
@@ -154,8 +154,8 @@ export default function ModiDashboard() {
     void (async () => {
       try {
         const response = await authenticatedFetch(`/api/study?threadId=${encodeURIComponent(selectedThreadId)}`);
-        if (!response.ok) throw new Error("Could not load this study thread.");
-        const data = await response.json() as Bootstrap;
+        const data = await readApiJson<Bootstrap & { error?: string }>(response);
+        if (!response.ok) throw new Error(data.error ?? "Could not load this study thread.");
         if (!cancelled) setMessages(data.messages ?? []);
       } catch (error) {
         if (!cancelled) setNotice(error instanceof Error ? error.message : "Could not load messages.");
@@ -168,8 +168,8 @@ export default function ModiDashboard() {
 
   async function createThread(subjectId: string) {
     const response = await authenticatedFetch("/api/study", { method: "POST", body: JSON.stringify({ action: "createThread", subjectId, title: "New study session" }) });
-    if (!response.ok) throw new Error((await response.json()).error ?? "Could not create a study thread.");
-    const result = await response.json();
+    const result = await readApiJson<{ thread: Thread; error?: string }>(response);
+    if (!response.ok) throw new Error(result.error ?? "Could not create a study thread.");
     setSelectedThreadId(result.thread.$id);
     setSelectedSubjectId(subjectId);
     setMessages([]);
@@ -182,7 +182,7 @@ export default function ModiDashboard() {
     setSubjectBusy(true);
     try {
       const response = await authenticatedFetch("/api/study", { method: "POST", body: JSON.stringify({ action: "createSubject", name: subjectName, qualification: subjectStage }) });
-      const result = await response.json();
+      const result = await readApiJson<{ subject: Subject; error?: string }>(response);
       if (!response.ok) throw new Error(result.error ?? "Could not add subject.");
       setSubjectName("");
       setShowSubjectForm(false);
@@ -223,7 +223,7 @@ export default function ModiDashboard() {
         signal: abortController.signal
       });
       if (!response.ok) {
-        const result = await response.json().catch(() => ({}));
+        const result = await readApiJson<{ error?: string }>(response);
         throw new Error(result.error ?? "Modi could not accept that question.");
       }
       if (!response.body) throw new Error("The streaming response was unavailable.");
@@ -304,7 +304,7 @@ export default function ModiDashboard() {
         method: "POST",
         body: JSON.stringify({ action: "deleteThread", threadId }),
       });
-      const result = await response.json().catch(() => ({}));
+      const result = await readApiJson<{ error?: string }>(response);
       if (!response.ok) throw new Error(result.error ?? "The conversation could not be deleted.");
       const data = await refreshBootstrap();
       if (selectedThreadId === threadId) {
