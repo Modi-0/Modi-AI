@@ -1135,3 +1135,279 @@ button:disabled { cursor: not-allowed; opacity: .48; }
 @media (prefers-reduced-motion: reduce) {
   .auth-v3-google, .auth-v3-submit, .auth-v3-input { transition: none; }
 }
+
+
+/* Modi light presentation: white student workspace, settings and privacy pages. */
+body:has(.modi-demo-light),
+body:has(.modi-settings-shell) {
+  background: #f6faf7;
+}
+
+.modi-demo-light {
+  min-height: 100svh;
+  background: #f6faf7;
+  color: #203c37;
+  color-scheme: light;
+}
+.modi-demo-light .study-sidebar {
+  background: #ffffff;
+  border-right: 1px solid #e1ebe5;
+}
+.modi-demo-light .sidebar-head .brand-lockup { color: #153d37; }
+.modi-demo-light .brand-lockup img { display:block; border-radius:9px; }
+.modi-demo-light .sidebar-new {
+  border-color: #cfe4dc;
+  background: #eff8f4;
+  color: #17675a;
+}
+.modi-demo-light .sidebar-new:hover { background:#e4f3ed; }
+.modi-demo-light .sidebar-new span { color:#64847a; }
+.modi-demo-light .sidebar-section-head { color:#71877f; }
+.modi-demo-light .subject-item { color:#536b63; }
+.modi-demo-light .subject-item:hover { background:#f1f7f4; color:#163f37; }
+.modi-demo-light .subject-active { border-color:#c8e1d7; background:#eaf5f0; color:#155b4f; }
+.modi-demo-light .subject-icon { background:#e8f4ee; color:#267b6d; }
+.modi-demo-light .subject-count { color:#80958d; }
+.modi-demo-light .thread-list { border-left-color:#dce9e2; }
+.modi-demo-light .thread-item { color:#70857d; }
+.modi-demo-light .thread-item:hover,
+.modi-demo-light .thread-active { background:#f0f7f3; color:#1b6658; }
+.modi-demo-light .sidebar-promo {
+  border-color:#dcebe3;
+  background:linear-gradient(140deg,#f0f8f3,#ffffff);
+}
+.modi-demo-light .promo-icon { background:#e5f3ec; color:#217867; }
+.modi-demo-light .sidebar-promo strong { color:#254b42; }
+.modi-demo-light .sidebar-promo span { color:#71867e; }
+.modi-demo-light .user-row { border-top-color:#e4ede8; }
+.modi-demo-light .avatar { background:linear-gradient(140deg,#cce8dc,#9bcfbd); color:#155b4f; }
+.modi-demo-light .user-detail strong { color:#294a42; }
+.modi-demo-light .user-detail span { color:#71877e; }
+.modi-demo-light .icon-button { color:#57766c; }
+.modi-demo-light .icon-button:hover { background:#eef6f1; color:#155b4f; }
+.modi-demo-light .chat-workspace { background:#f6faf7; }
+.modi-demo-light .workspace-header {
+  background:rgba(255,255,255,.96);
+  border-bottom:1px solid #e1ebe5;
+}
+.modi-demo-light .workspace-kicker { color:#68857a; }
+.modi-demo-light .workspace-header h1 { color:#1d4038; }
+.modi-demo-light .header-actions { color:#19836f; }
+.modi-demo-light .availability-label { color:#6c837a; }
+.modi-demo-light .availability-dot { background:#1a9a79; }
+.modi-demo-light .primary-button {
+  background:#0d7968;
+  color:#ffffff;
+}
+.modi-demo-light .primary-button:hover { background:#096858; }
+.modi-demo-light .chat-scroll { background:#f6faf7; }
+.modi-demo-light .welcome-orb {
+  border-color:#cce5da;
+  background:linear-gradient(145deg,#e6f5ed,#f8fcf9);
+  color:#16806b;
+  box-shadow:0 12px 45px rgba(47,131,103,.08);
+}
+.modi-demo-light .welcome-panel .eyebrow { color:#258371; }
+.modi-demo-light .welcome-panel h2 { color:#1c4038; }
+.modi-demo-light .welcome-copy { color:#657d73; }
+.modi-demo-light .welcome-tags span {
+  border-color:#dce9e2;
+  background:#ffffff;
+  color:#557168;
+}
+.modi-demo-light .message-avatar { border:1px solid #dbeae2; }
+.modi-demo-light .modi-avatar { background:#e9f5ef; color:#167b68; }
+.modi-demo-light .student-avatar { background:#e9eef0; color:#426058; }
+.modi-demo-light .message-meta strong { color:#23483f; }
+.modi-demo-light .message-meta span { color:#71887e; }
+.modi-demo-light .markdown-body { color:#405a51; }
+.modi-demo-light .markdown-body h1,
+.modi-demo-light .markdown-body h2,
+.modi-demo-light .markdown-body h3,
+.modi-demo-light .markdown-body h4,
+.modi-demo-light .markdown-body strong { color:#183e36; }
+.modi-demo-light .markdown-body code {
+  border-color:#e0ebe5;
+  background:#f0f6f2;
+  color:#176958;
+}
+.modi-demo-light .markdown-body pre { border-color:#e0ebe5; background:#ffffff; }
+.modi-demo-light .markdown-body blockquote {
+  border-left-color:#49a38e;
+  background:#eef7f2;
+  color:#536e63;
+}
+.modi-demo-light .markdown-body a { color:#087968; }
+.modi-demo-light .notice-banner {
+  border-color:#f0dfc5;
+  background:#fff9ef;
+  color:#805d2f;
+}
+.modi-demo-light .composer-wrap { background:#f6faf7; }
+.modi-demo-light .coach-head > span:first-child { color:#167b68; }
+.modi-demo-light .coach-sub { color:#7a9188; }
+.modi-demo-light .quick-actions { scrollbar-width:none; }
+.modi-demo-light .quick-actions::-webkit-scrollbar { display:none; }
+.modi-demo-light .quick-actions button {
+  border-color:#d9e8e0;
+  background:#ffffff;
+  color:#46685d;
+}
+.modi-demo-light .quick-actions button:hover {
+  border-color:#98c9b6;
+  background:#f0f8f3;
+  color:#155b4f;
+}
+.modi-demo-light .composer {
+  border-color:#d4e4dc;
+  background:#ffffff;
+  box-shadow:0 12px 34px rgba(25,76,58,.08);
+}
+.modi-demo-light .composer:focus-within { border-color:#68ae98; }
+.modi-demo-light .composer textarea { color:#1e4038; }
+.modi-demo-light .composer textarea::placeholder { color:#8ca098; }
+.modi-demo-light .composer-foot { color:#788f85; }
+.modi-demo-light .send-button { background:#0d7968; color:#ffffff; }
+.modi-demo-light .send-button:hover:not(:disabled) { background:#096858; }
+.modi-demo-light .send-button:disabled { background:#b8d7ca; color:#ffffff; }
+.modi-demo-light .composer-disclaimer { color:#82968d; }
+.modi-demo-light .sidebar-scrim { background:rgba(22,51,42,.26); }
+
+/* Settings and privacy are informational/account surfaces, not dark-mode panels. */
+.modi-settings-shell {
+  min-height:100vh;
+  background:#f6faf7;
+  color:#1f3d36;
+  color-scheme:light;
+}
+.modi-settings-topbar {
+  border-bottom:1px solid #e1ebe5;
+  background:rgba(255,255,255,.94);
+}
+.modi-settings-brand { color:#1c4038; }
+.modi-settings-brand>span:first-child { border-color:#d5e9df; background:#eff8f3; color:#147966; }
+.modi-settings-brand>span:last-child { color:#e28b65; }
+.modi-settings-back { color:#56756a; }
+.modi-settings-heading .eyebrow { color:#17806e; }
+.modi-settings-heading h1 { color:#1b4038; }
+.modi-settings-heading p { color:#667f74; }
+.modi-settings-panel {
+  border-color:#dfeae4;
+  background:#ffffff;
+  box-shadow:0 10px 28px rgba(26,74,56,.055);
+}
+.modi-settings-panel-title { border-bottom-color:#e7efea; }
+.modi-settings-panel-title>span { background:#eaf5ef; color:#187b69; }
+.modi-settings-panel-title h2 { color:#21463c; }
+.modi-settings-panel-title p { color:#73897f; }
+.modi-settings-form label { color:#3e5b50; }
+.modi-settings-form label span { color:#81958b; }
+.modi-settings-form input,
+.modi-settings-form select,
+.modi-settings-form textarea,
+.modi-danger-zone input,
+.modi-subject-add-control>select,
+.modi-selected-subject select {
+  border-color:#d6e4dc;
+  background:#fbfdfb;
+  color:#23453b;
+}
+.modi-settings-form input::placeholder,
+.modi-settings-form textarea::placeholder { color:#91a49a; }
+.modi-settings-form input:focus,
+.modi-settings-form select:focus,
+.modi-settings-form textarea:focus { border-color:#72b59d; box-shadow:0 0 0 3px rgba(69,157,126,.11); }
+.modi-settings-hint { color:#71877c; }
+.modi-selected-subjects { scrollbar-color:#c5dcd0 transparent; }
+.modi-selected-subject {
+  border-color:#e1ece5;
+  background:#fbfdfb;
+}
+.modi-selected-subject>span { color:#31554a; }
+.modi-selected-subject>span svg { color:#20836e; }
+.modi-outline-button {
+  border-color:#bfddd0;
+  background:#eff8f3;
+  color:#176b5d;
+}
+.modi-outline-button:hover:not(:disabled) { border-color:#80bba4; background:#e5f4ec; }
+.modi-privacy-action strong,
+.modi-danger-zone strong { color:#25483e; }
+.modi-privacy-action p,
+.modi-danger-zone p { color:#6e867b; }
+.modi-danger-zone {
+  border-color:#f0d8d4;
+  background:#fff8f6;
+}
+.modi-danger-zone label { color:#82554f; }
+.modi-danger-zone input { background:#ffffff; }
+.modi-danger-button {
+  border-color:#e9b9b1;
+  background:#fff1ee;
+  color:#a54e43;
+}
+.modi-form-error {
+  border-color:#f0c8c2;
+  background:#fff6f4;
+  color:#985246;
+}
+.modi-form-success {
+  border-color:#cce7d7;
+  background:#f1faf4;
+  color:#28724f;
+}
+.modi-settings-footer { color:#7a9085; }
+.modi-privacy-content>.eyebrow { color:#147d6b; }
+.modi-privacy-content h1 { color:#1b4038; }
+.modi-privacy-lead { color:#536e63; }
+.modi-privacy-content section { border-top-color:#e1ebe5; }
+.modi-privacy-content h2 { color:#24473d; }
+.modi-privacy-content section p { color:#5d766b; }
+.modi-privacy-version { color:#81958b; }
+.modi-privacy-settings-link { color:#167b68; }
+
+/* Onboarding modal follows the same light, readable surface. */
+.modi-onboarding-backdrop { background:rgba(26,54,44,.28); }
+.modi-onboarding-card {
+  border-color:#dce9e2;
+  background:#ffffff;
+  color:#23453b;
+  box-shadow:0 24px 70px rgba(26,74,56,.15);
+}
+.modi-onboarding-topline { border-bottom-color:#e3eee7; }
+.modi-onboarding-brand { color:#1d433a; }
+.modi-onboarding-brand>span:first-child { border-color:#d5e9df; background:#eff8f3; color:#147966; }
+.modi-onboarding-brand>span:last-child { color:#e28b65; }
+.modi-step-tag { color:#68847a; }
+.modi-onboarding-intro .eyebrow { color:#16806d; }
+.modi-onboarding-intro h1 { color:#1c4038; }
+.modi-onboarding-intro>p:last-child { color:#617b70; }
+.modi-onboarding-form label { color:#3e5b50; }
+.modi-onboarding-form label span { color:#80968b; }
+.modi-onboarding-form input:not([type=checkbox]),
+.modi-onboarding-form select,
+.modi-onboarding-form textarea {
+  border-color:#d6e4dc;
+  background:#fbfdfb;
+  color:#23453b;
+}
+.modi-subject-picker,.modi-privacy-panel {
+  border-color:#e0ebe4;
+  background:#f9fcfa;
+}
+.modi-section-heading strong { color:#24473d; }
+.modi-section-heading small { color:#70877c; }
+.modi-section-heading>span { background:#eaf5ef; color:#187b69; }
+.modi-selected-subject { background:#fbfdfb; border-color:#e1ece5; }
+.modi-selected-subject>span { color:#31554a; }
+.modi-privacy-panel>p { color:#647d72; }
+.modi-onboarding-footnote { color:#81958b; }
+.modi-onboarding-submit { border-color:#0d7968; background:#0d7968; color:#ffffff; box-shadow:0 8px 20px rgba(13,121,104,.12); }
+.modi-onboarding-submit:hover:not(:disabled) { filter:brightness(1.05); }
+
+@media (max-width:640px) {
+  .modi-demo-light .workspace-header { background:#ffffff; }
+  .modi-demo-light .chat-content { padding-top:26px; }
+  .modi-demo-light .composer-wrap { padding-bottom:12px; }
+  .modi-settings-content { padding-bottom:38px; }
+}
