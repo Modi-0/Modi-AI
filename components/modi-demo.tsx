@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import Link from "next/link";
 import {
-  BookOpen, GraduationCap, Menu, MessageSquare, Plus, Send, Settings,
+  BookOpen, GraduationCap, Menu, MessageSquare, Send, Settings,
   Sparkles, SquarePen, X
 } from "lucide-react";
 
