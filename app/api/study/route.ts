@@ -60,36 +60,44 @@ export async function GET(request: Request) {
   const user = await getAuthenticatedUser(request);
   if (!user) return unauthorizedResponse();
 
-  const tableIds = await ids();
-  const db = getAdminTablesDB();
-  const url = new URL(request.url);
-  const threadId = url.searchParams.get("threadId");
+  try {
+    const tableIds = await ids();
+    const db = getAdminTablesDB();
+    const url = new URL(request.url);
+    const threadId = url.searchParams.get("threadId");
 
-  const [profiles, subjects, threads] = await Promise.all([
-    db.listRows({ databaseId: tableIds.databaseId, tableId: tableIds.profiles, queries: [Query.equal("userId", user.$id), Query.limit(1)] }),
-    db.listRows({ databaseId: tableIds.databaseId, tableId: tableIds.subjects, queries: [Query.equal("userId", user.$id), Query.orderAsc("name"), Query.limit(100)] }),
-    db.listRows({ databaseId: tableIds.databaseId, tableId: tableIds.threads, queries: [Query.equal("userId", user.$id), Query.orderDesc("updatedAt"), Query.limit(100)] })
-  ]);
+    const [profiles, subjects, threads] = await Promise.all([
+      db.listRows({ databaseId: tableIds.databaseId, tableId: tableIds.profiles, queries: [Query.equal("userId", user.$id), Query.limit(1)] }),
+      db.listRows({ databaseId: tableIds.databaseId, tableId: tableIds.subjects, queries: [Query.equal("userId", user.$id), Query.orderAsc("name"), Query.limit(100)] }),
+      db.listRows({ databaseId: tableIds.databaseId, tableId: tableIds.threads, queries: [Query.equal("userId", user.$id), Query.orderDesc("updatedAt"), Query.limit(100)] })
+    ]);
 
-  let messages: unknown[] = [];
-  if (threadId) {
-    const thread = threads.rows.find((row) => row.$id === threadId);
-    if (!thread) return Response.json({ error: "Study thread not found." }, { status: 404 });
-    const result = await db.listRows({
-      databaseId: tableIds.databaseId,
-      tableId: tableIds.messages,
-      queries: [Query.equal("userId", user.$id), Query.equal("threadId", threadId), Query.orderAsc("createdAt"), Query.limit(100)]
-    });
-    messages = result.rows;
+    let messages: unknown[] = [];
+    if (threadId) {
+      const thread = threads.rows.find((row) => row.$id === threadId);
+      if (!thread) return Response.json({ error: "Study thread not found." }, { status: 404 });
+      const result = await db.listRows({
+        databaseId: tableIds.databaseId,
+        tableId: tableIds.messages,
+        queries: [Query.equal("userId", user.$id), Query.equal("threadId", threadId), Query.orderAsc("createdAt"), Query.limit(100)]
+      });
+      messages = result.rows;
+    }
+
+    return Response.json({
+      user: { id: user.$id, name: user.name, email: user.email },
+      profile: profiles.rows[0] ?? null,
+      subjects: subjects.rows,
+      threads: threads.rows,
+      messages
+    }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    console.error("[modi] study bootstrap GET failed:", error instanceof Error ? error.name : "unknown");
+    return Response.json(
+      { error: "Your study space could not be loaded. The service is temporarily unavailable; please try again shortly." },
+      { status: 503, headers: { "Cache-Control": "no-store" } }
+    );
   }
-
-  return Response.json({
-    user: { id: user.$id, name: user.name, email: user.email },
-    profile: profiles.rows[0] ?? null,
-    subjects: subjects.rows,
-    threads: threads.rows,
-    messages
-  });
 }
 
 export async function POST(request: Request) {
